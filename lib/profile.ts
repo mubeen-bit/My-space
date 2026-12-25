@@ -4,10 +4,13 @@ export const profile: {
   github?: string;
   linkedin?: string;
   youtube?: string;
+  instagram?: string;
   /** Path of the file in /public, e.g. "/cv.pdf". */
   cv?: string;
   /** Path of the file in /public, e.g. "/me.jpg". */
   photo?: string;
 } = {
   github: "https://github.com/mubeen-bit",
+  linkedin: "https://www.linkedin.com/in/mubeen-abdul-444052233/",
+  instagram: "https://www.instagram.com/learnwithmubeen/",
 };
