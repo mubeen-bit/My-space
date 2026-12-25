@@ -13,4 +13,5 @@ export const profile: {
   github: "https://github.com/mubeen-bit",
   linkedin: "https://www.linkedin.com/in/mubeen-abdul-444052233/",
   instagram: "https://www.instagram.com/learnwithmubeen/",
+  cv: "/cv.pdf",
 };
