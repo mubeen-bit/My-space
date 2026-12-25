@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mubeen: home page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#F2F4F7}
+.light{--bg:#F2F4F7;--ink:#14161A;--sub:#3C434D;--kick:#4A525E;--g-bg:rgba(255,255,255,0.5);--g-bd:rgba(255,255,255,0.95);--g-sh:inset 0 1px 0 #FFFFFF,0 0 0 1px rgba(20,22,26,0.05),0 24px 60px rgba(20,22,26,0.09);--ph-bg:rgba(20,22,26,0.04);--ph-bd:rgba(20,22,26,0.35);--btn-bg:#E0A526;--btn-fg:#14161A;--neon:#B87A12;--glow:#F0B45A;--hi:rgba(255,255,255,0.85);--gold:#B87A12;--run:#B87A12;--orb:0.38;--scrim-m:linear-gradient(0deg,rgba(242,244,247,0.97) 0%,rgba(242,244,247,0.82) 36%,rgba(242,244,247,0) 70%);--scrim:linear-gradient(90deg,rgba(242,244,247,0.9) 0%,rgba(242,244,247,0.62) 38%,rgba(242,244,247,0) 72%)}
+.dark{--bg:#0D1017;--ink:#FFFFFF;--sub:#E4E8EC;--kick:#C5CDD8;--g-bg:rgba(255,255,255,0.07);--g-bd:rgba(255,255,255,0.22);--g-sh:inset 0 1px 0 rgba(255,255,255,0.35),0 24px 60px rgba(0,0,0,0.28);--ph-bg:rgba(255,255,255,0.08);--ph-bd:rgba(255,255,255,0.4);--btn-bg:#F0B45A;--btn-fg:#0D1017;--neon:#F0B45A;--glow:#F0B45A;--hi:rgba(255,255,255,0.16);--gold:#F0B45A;--run:#FFF6DD;--orb:0.26;--scrim-m:linear-gradient(0deg,rgba(13,16,23,0.97) 0%,rgba(13,16,23,0.8) 36%,rgba(13,16,23,0) 70%);--scrim:linear-gradient(90deg,rgba(13,16,23,0.9) 0%,rgba(13,16,23,0.6) 38%,rgba(13,16,23,0) 72%)}
+.page{background:var(--bg);color:var(--ink);transition:background 0.5s ease,color 0.5s ease}
+.page a{color:var(--ink)}
+.scrim{background:var(--scrim);transition:background 0.5s ease}
+em{font-style:normal;text-decoration:underline wavy var(--neon) 2px;text-underline-offset:6px}
+.glass{background:var(--g-bg);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid var(--g-bd);box-shadow:var(--g-sh)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:var(--orb);pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+.ph{box-sizing:border-box;border-radius:14px;background:var(--ph-bg);border:2px dashed var(--ph-bd);display:flex;align-items:flex-end;padding:10px;font-size:12px;line-height:1.35;color:var(--sub)}
+.stop{position:absolute;width:196px;box-sizing:border-box;padding:12px;border-radius:18px;animation:rise .7s ease both}
+.kick{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:0.08em;color:var(--kick)}
+.name{margin:0 0 4px;font-family:'Caveat',cursive;font-size:23px;line-height:1.1;color:var(--ink)}
+.note{margin:0;font-size:13px;line-height:1.4;color:var(--sub)}
+.line{fill:none;stroke:var(--neon);stroke-width:3;stroke-linecap:round;stroke-dasharray:4000;animation:draw 3s ease both;filter:drop-shadow(0 0 8px var(--glow))}
+.tail{fill:none;stroke:var(--neon);stroke-width:3;stroke-linecap:round;stroke-dasharray:4 12;opacity:0.8}
+.node{fill:var(--ink)}
+.ghost{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 4}
+.now{fill:var(--gold);stroke:var(--ink);stroke-width:3}
+.runner{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--run);box-shadow:0 0 18px 7px var(--glow);offset-rotate:0deg;animation:run 10s linear infinite}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-in-out infinite}
+.page{container-type:inline-size}
+.burger,.mmenu,.jm{display:none}
+.mmenu{flex-direction:column;margin-top:10px;border-radius:24px;padding:10px 18px}
+.mmenu a{display:flex;align-items:center;min-height:46px;text-decoration:none;font-weight:600}
+@container (max-width: 640px){
+.nl{display:none!important}
+.burger{display:flex}
+.mmenu{display:flex}
+.hd{padding:12px 12px 0!important}
+.navpill{padding:8px 8px 8px 20px!important}
+.sec{padding-left:20px!important;padding-right:20px!important;padding-bottom:64px!important}
+.sec.top{padding-top:64px!important}
+.mainpad{padding-top:56px!important}
+.card40{padding:22px!important;border-radius:26px!important;gap:20px!important}
+.hero{min-height:640px!important}
+.herobody{justify-content:flex-end!important;padding:32px 20px 28px!important}
+.scrim{background:var(--scrim-m)!important}
+.hv{object-position:70% 50%!important}
+.big{font-size:58px!important}
+.sub1{font-size:30px!important}
+.page h2{font-size:40px!important}
+.tabs{width:100%;box-sizing:border-box}
+.tabbtn{flex:1;padding:10px 6px!important;font-size:15px!important}
+.jd{display:none!important}
+.jm{display:block}
+.jm .stop{width:auto;left:64px;right:0}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.tiles .ph{height:96px!important}
+.cardvid{height:300px!important}
+.aboutph{height:240px!important;flex-basis:100%!important}
+}
+@keyframes drift{to{transform:translate(90px,-70px) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes draw{from{stroke-dashoffset:4000}to{stroke-dashoffset:0}}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes pulse{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion: reduce){.orb,.stop,.line,.runner,.pulse{animation:none}.runner{display:none}}
+</style>
+</helmet>
+<div class="{{modeClass}}" style="position: relative; overflow: hidden; color: var(--ink); font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55">
+
+<div aria-hidden="true" class="orb" style="width: 560px; height: 560px; left: -160px; top: -140px; background: {{c1}}"></div>
+<div aria-hidden="true" class="orb" style="width: 480px; height: 480px; right: -120px; top: 300px; background: {{c2}}; animation-duration: 27s"></div>
+<div aria-hidden="true" class="orb" style="width: 520px; height: 520px; left: 20%; top: 900px; background: {{c3}}; animation-duration: 19s"></div>
+<div aria-hidden="true" class="orb" style="width: 500px; height: 500px; right: -100px; top: 1500px; background: {{c1}}; animation-duration: 25s"></div>
+<div aria-hidden="true" class="orb" style="width: 540px; height: 540px; left: -140px; top: 2100px; background: {{c2}}"></div>
+<div aria-hidden="true" class="orb" style="width: 500px; height: 500px; right: 10%; top: 2750px; background: {{c3}}; animation-duration: 28s"></div>
+<div aria-hidden="true" class="orb" style="width: 520px; height: 520px; left: 5%; top: 3350px; background: {{c1}}; animation-duration: 20s"></div>
+<div aria-hidden="true" class="orb" style="width: 460px; height: 460px; right: -80px; top: 3800px; background: {{c2}}"></div>
+
+<section id="top" class="hero" style="position: relative; overflow: hidden; min-height: 780px; display: flex; flex-direction: column">
+<video class="hv" aria-hidden="true" src="/_blob/561e7294dd923e3252ab70adf10b1867" ref="{{ref0}}" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; opacity: {{o0}}"></video>
+<video class="hv" aria-hidden="true" src="/_blob/3626f0f7650d4e4bbb16bb1de294b0e1" ref="{{ref1}}" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; opacity: {{o1}}"></video>
+<video class="hv" aria-hidden="true" src="/_blob/b16887f0e81f7f856c8aedfc70e98bc8" ref="{{ref2}}" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; opacity: {{o2}}"></video>
+<video class="hv" aria-hidden="true" src="/_blob/c65326736a51a703fa0939ada328c6de" ref="{{ref3}}" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; opacity: {{o3}}"></video>
+<div aria-hidden="true" class="scrim" style="position: absolute; inset: 0"></div>
+
+<header class="hd" style="position: relative; width: 100%; box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 24px 24px 0">
+<div class="glass navpill" style="border-radius: 999px; padding: 10px 12px 10px 28px; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; justify-content: space-between">
+<a href="#top" style="font-family: 'Caveat', cursive; font-size: 30px; line-height: 1; text-decoration: none; color: var(--ink)">Mubeen</a>
+<nav style="display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center">
+<a class="nl" href="#top" style="padding: 12px 0; text-decoration: none; font-weight: 600; color: var(--ink)">Home</a>
+<a class="nl" href="Portfolio.dc.html" style="padding: 12px 0; text-decoration: none; font-weight: 500; color: var(--ink)">Portfolio</a>
+<a class="nl" href="#blog" style="padding: 12px 0; text-decoration: none; font-weight: 500; color: var(--ink)">Blog</a>
+<button aria-label="Switch between light and dark mode" onClick="{{toggleMode}}" class="glass" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+<button aria-label="Menu" aria-expanded="{{menuAria}}" onClick="{{toggleMenu}}" class="glass burger" style="width: 44px; height: 44px; border-radius: 50%; align-items: center; justify-content: center; cursor: pointer; color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="nl" href="#contact" style="padding: 12px 22px; text-decoration: none; font-weight: 600; background: var(--btn-bg); color: var(--btn-fg); border-radius: 999px">Say hello</a>
+</nav>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<nav aria-label="Menu" class="glass mmenu">
+<a href="#top">Home</a>
+<a href="Portfolio.dc.html">Portfolio</a>
+<a href="#blog">Blog</a>
+<a href="#contact">Say hello</a>
+</nav>
+</sc-if>
+</header>
+
+<div class="herobody" style="position: relative; flex: 1; width: 100%; box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 72px 24px 48px; display: flex; flex-direction: column; justify-content: center; gap: 24px">
+<h1 class="big" style="margin: 0; max-width: 900px; font-family: 'Caveat', cursive; font-weight: 600; font-size: clamp(60px, 9vw, 132px); line-height: 0.95">Hi, this is Mubeen's Space.</h1>
+<p class="sub1" style="margin: 0; max-width: 720px; font-family: 'Caveat', cursive; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.15; color: var(--sub)">I love learning and living every moment of life.</p>
+<a href="#things" aria-label="Scroll down" class="glass" style="margin-top: 16px; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+</div>
+
+<div aria-hidden="true" style="position: relative; width: 100%; box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="height: 4px; border-radius: 4px; transition: all 0.6s ease; width: {{w0}}; background: {{b0}}"></span>
+<span style="height: 4px; border-radius: 4px; transition: all 0.6s ease; width: {{w1}}; background: {{b1}}"></span>
+<span style="height: 4px; border-radius: 4px; transition: all 0.6s ease; width: {{w2}}; background: {{b2}}"></span>
+<span style="height: 4px; border-radius: 4px; transition: all 0.6s ease; width: {{w3}}; background: {{b3}}"></span>
+</div>
+</section>
+
+<main style="position: relative">
+<section class="sec top" id="things" style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Caveat', cursive; font-weight: 400; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05">Things <em>I do</em></h2>
+</div>
+<div role="tablist" aria-label="Things I do" class="glass tabs" style="border-radius: 999px; padding: 6px; display: flex; flex-wrap: wrap; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" class="tabbtn" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="min-height: 44px; padding: 10px 24px; border: 0; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; transition: background 0.3s ease; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{isBooks}}" hint-placeholder-val="{{true}}">
+<div role="tabpanel" style="display: flex; flex-direction: column; gap: 20px">
+<div class="glass jd" style="border-radius: 28px; padding: 24px 16px; overflow-x: auto">
+<div style="position: relative; width: 2420px; height: 540px">
+<svg aria-hidden="true" width="2420" height="540" viewBox="0 0 2420 540" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dBooks}}"/><path class="tail" d="{{tBooks}}"/>
+<circle class="node" cx="2310" cy="220" r="7"/><circle class="node" cx="2090" cy="340" r="7"/><circle class="node" cx="1870" cy="220" r="7"/><circle class="node" cx="1650" cy="340" r="7"/><circle class="node" cx="1430" cy="220" r="7"/><circle class="node" cx="1210" cy="340" r="7"/><circle class="node" cx="990" cy="220" r="7"/><circle class="node" cx="770" cy="340" r="7"/><circle class="node" cx="550" cy="220" r="7"/><circle class="pulse now" cx="330" cy="340" r="11"/><circle class="ghost" cx="110" cy="220" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dBooks}}')"></div>
+<div class="stop glass" style="right: 12px; top: 250px"><p class="kick">2022</p><p class="name">The Alchemist</p><p class="note">Paulo Coelho. My first book, a gift from my teacher.</p></div>
+<div class="stop glass" style="right: 232px; bottom: 230px; animation-delay: 0.15s"><p class="kick">2022</p><p class="name">How to Win Friends and Influence People</p><p class="note">Dale Carnegie</p></div>
+<div class="stop glass" style="right: 452px; top: 250px; animation-delay: 0.30s"><p class="kick">2023</p><p class="name">The Subtle Art of Not Giving a F*ck</p><p class="note">Mark Manson</p></div>
+<div class="stop glass" style="right: 672px; bottom: 230px; animation-delay: 0.45s"><p class="kick">2023</p><p class="name">The Defining Decade</p><p class="note">Meg Jay</p></div>
+<div class="stop glass" style="right: 892px; top: 250px; animation-delay: 0.60s"><p class="kick">2023</p><p class="name">The Psychology of Money</p><p class="note">Morgan Housel</p></div>
+<div class="stop glass" style="right: 1112px; bottom: 230px; animation-delay: 0.75s"><p class="kick">2024</p><p class="name">Tuesdays with Morrie</p><p class="note">Mitch Albom</p></div>
+<div class="stop glass" style="right: 1332px; top: 250px; animation-delay: 0.90s"><p class="kick">2024</p><p class="name">Steal Like an Artist</p><p class="note">Austin Kleon</p></div>
+<div class="stop glass" style="right: 1552px; bottom: 230px; animation-delay: 1.05s"><p class="kick">2025</p><p class="name">The 10X Rule</p><p class="note">Grant Cardone</p></div>
+<div class="stop glass" style="right: 1772px; top: 250px; animation-delay: 1.20s"><p class="kick">2025</p><p class="name">Shoe Dog</p><p class="note">Phil Knight</p></div>
+<div class="stop glass" style="right: 1992px; bottom: 230px; animation-delay: 1.35s; background: var(--hi)"><p class="kick">READING NOW &middot; 2026</p><p class="name">Show Your Work!</p><p class="note">Austin Kleon</p></div>
+<p class="name" style="position: absolute; right: 2215px; top: 250px; width: 190px; margin: 0"><em>Next book goes here</em></p>
+</div>
+</div>
+<div class="glass jm" style="border-radius: 24px; padding: 18px 14px">
+<div style="position: relative; height: 1334px">
+<svg aria-hidden="true" width="62" height="1334" viewBox="0 0 62 1334" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dBooksM}}"/><path class="tail" d="{{tBooksM}}"/>
+<circle class="ghost" cx="44" cy="24" r="7"/><circle class="pulse now" cx="18" cy="148" r="11"/><circle class="node" cx="44" cy="272" r="7"/><circle class="node" cx="18" cy="396" r="7"/><circle class="node" cx="44" cy="520" r="7"/><circle class="node" cx="18" cy="644" r="7"/><circle class="node" cx="44" cy="768" r="7"/><circle class="node" cx="18" cy="892" r="7"/><circle class="node" cx="44" cy="1016" r="7"/><circle class="node" cx="18" cy="1140" r="7"/><circle class="node" cx="44" cy="1264" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dBooksM}}')"></div>
+<p class="name" style="position: absolute; left: 64px; top: 8px; margin: 0"><em>Next book goes here</em></p>
+<div class="stop glass" style="top: 124px; animation-delay: 0.12s; background: var(--hi)"><p class="kick">READING NOW &middot; 2026</p><p class="name">Show Your Work!</p><p class="note">Austin Kleon</p></div>
+<div class="stop glass" style="top: 248px; animation-delay: 0.24s"><p class="kick">2025</p><p class="name">Shoe Dog</p><p class="note">Phil Knight</p></div>
+<div class="stop glass" style="top: 372px; animation-delay: 0.36s"><p class="kick">2025</p><p class="name">The 10X Rule</p><p class="note">Grant Cardone</p></div>
+<div class="stop glass" style="top: 496px; animation-delay: 0.48s"><p class="kick">2024</p><p class="name">Steal Like an Artist</p><p class="note">Austin Kleon</p></div>
+<div class="stop glass" style="top: 620px; animation-delay: 0.60s"><p class="kick">2024</p><p class="name">Tuesdays with Morrie</p><p class="note">Mitch Albom</p></div>
+<div class="stop glass" style="top: 744px; animation-delay: 0.72s"><p class="kick">2023</p><p class="name">The Psychology of Money</p><p class="note">Morgan Housel</p></div>
+<div class="stop glass" style="top: 868px; animation-delay: 0.84s"><p class="kick">2023</p><p class="name">The Defining Decade</p><p class="note">Meg Jay</p></div>
+<div class="stop glass" style="top: 992px; animation-delay: 0.96s"><p class="kick">2023</p><p class="name">The Subtle Art of Not Giving a F*ck</p><p class="note">Mark Manson</p></div>
+<div class="stop glass" style="top: 1116px; animation-delay: 1.08s"><p class="kick">2022</p><p class="name">How to Win Friends and Influence People</p><p class="note">Dale Carnegie</p></div>
+<div class="stop glass" style="top: 1240px; animation-delay: 1.20s"><p class="kick">2022</p><p class="name">The Alchemist</p><p class="note">Paulo Coelho. My first book, a gift from my teacher.</p></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLearn}}" hint-placeholder-val="{{false}}">
+<div role="tabpanel" style="display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; color: var(--sub)">Blog posts tagged <strong>learning</strong> are added to this line.</p>
+<div class="glass jd" style="border-radius: 28px; padding: 24px 16px; overflow-x: auto">
+<div style="position: relative; width: 1540px; height: 540px">
+<svg aria-hidden="true" width="1540" height="540" viewBox="0 0 1540 540" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dLearn}}"/><path class="tail" d="{{tLearn}}"/>
+<circle class="node" cx="1430" cy="220" r="7"/><circle class="node" cx="1210" cy="340" r="7"/><circle class="node" cx="990" cy="220" r="7"/><circle class="node" cx="770" cy="340" r="7"/><circle class="now" cx="550" cy="220" r="9"/><circle class="pulse now" cx="330" cy="340" r="11"/><circle class="ghost" cx="110" cy="220" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dLearn}}')"></div>
+<div class="stop glass" style="right: 12px; top: 250px"><p class="kick">COLLEGE &middot; [YEARS]</p><p class="name">[DEGREE, COLLEGE]</p><p class="note">[The biggest thing you learned]</p></div>
+<div class="stop glass" style="right: 232px; bottom: 230px; animation-delay: 0.25s"><p class="kick">INTERNSHIP &middot; [YEAR]</p><p class="name">[ROLE, COMPANY]</p><p class="note">[What real work taught you]</p></div>
+<div class="stop glass" style="right: 452px; top: 250px; animation-delay: 0.50s"><p class="kick">MSC &middot; [YEARS]</p><p class="name">[MSC COURSE, UNIVERSITY]</p><p class="note">[What you went deep on]</p></div>
+<div class="stop glass" style="right: 672px; bottom: 230px; animation-delay: 0.75s"><p class="kick">SELF-TAUGHT &middot; [YEAR]</p><p class="name">[TOPIC YOU TAUGHT YOURSELF]</p><p class="note">[Where you learned it]</p></div>
+<div class="stop glass" style="right: 892px; top: 250px; animation-delay: 1.00s; background: var(--hi)"><p class="kick">BLOG POST &middot; [DATE]</p><a class="name" href="#blog" style="display: block">[POST TAGGED LEARNING 1]</a><p class="note">Added from the blog</p></div>
+<div class="stop glass" style="right: 1112px; bottom: 230px; animation-delay: 1.25s; background: var(--hi)"><p class="kick">BLOG POST &middot; [DATE]</p><a class="name" href="#blog" style="display: block">[POST TAGGED LEARNING 2]</a><p class="note">Added from the blog</p></div>
+<p class="name" style="position: absolute; right: 1335px; top: 250px; width: 190px; margin: 0"><em>Your next learning post lands here</em></p>
+</div>
+</div>
+<div class="glass jm" style="border-radius: 24px; padding: 18px 14px">
+<div style="position: relative; height: 934px">
+<svg aria-hidden="true" width="62" height="934" viewBox="0 0 62 934" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dLearnM}}"/><path class="tail" d="{{tLearnM}}"/>
+<circle class="ghost" cx="44" cy="24" r="7"/><circle class="pulse now" cx="18" cy="164" r="11"/><circle class="now" cx="44" cy="304" r="9"/><circle class="node" cx="18" cy="444" r="7"/><circle class="node" cx="44" cy="584" r="7"/><circle class="node" cx="18" cy="724" r="7"/><circle class="node" cx="44" cy="864" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dLearnM}}')"></div>
+<p class="name" style="position: absolute; left: 64px; top: 8px; margin: 0"><em>Your next learning post lands here</em></p>
+<div class="stop glass" style="top: 140px; animation-delay: 0.12s; background: var(--hi)"><p class="kick">BLOG POST &middot; [DATE]</p><a class="name" href="#blog" style="display: block">[POST TAGGED LEARNING 2]</a><p class="note">Added from the blog</p></div>
+<div class="stop glass" style="top: 280px; animation-delay: 0.24s; background: var(--hi)"><p class="kick">BLOG POST &middot; [DATE]</p><a class="name" href="#blog" style="display: block">[POST TAGGED LEARNING 1]</a><p class="note">Added from the blog</p></div>
+<div class="stop glass" style="top: 420px; animation-delay: 0.36s"><p class="kick">SELF-TAUGHT &middot; [YEAR]</p><p class="name">[TOPIC YOU TAUGHT YOURSELF]</p><p class="note">[Where you learned it]</p></div>
+<div class="stop glass" style="top: 560px; animation-delay: 0.48s"><p class="kick">MSC &middot; [YEARS]</p><p class="name">[MSC COURSE, UNIVERSITY]</p><p class="note">[What you went deep on]</p></div>
+<div class="stop glass" style="top: 700px; animation-delay: 0.60s"><p class="kick">INTERNSHIP &middot; [YEAR]</p><p class="name">[ROLE, COMPANY]</p><p class="note">[What real work taught you]</p></div>
+<div class="stop glass" style="top: 840px; animation-delay: 0.72s"><p class="kick">COLLEGE &middot; [YEARS]</p><p class="name">[DEGREE, COLLEGE]</p><p class="note">[The biggest thing you learned]</p></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrips}}" hint-placeholder-val="{{false}}">
+<div role="tabpanel" style="display: flex; flex-direction: column; gap: 20px">
+<div class="glass jd" style="border-radius: 28px; padding: 24px 16px; overflow-x: auto">
+<div style="position: relative; width: 1100px; height: 540px">
+<svg aria-hidden="true" width="1100" height="540" viewBox="0 0 1100 540" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dTrips}}"/><path class="tail" d="{{tTrips}}"/>
+<circle class="node" cx="990" cy="220" r="7"/><circle class="node" cx="770" cy="340" r="7"/><circle class="node" cx="550" cy="220" r="7"/><circle class="pulse now" cx="330" cy="340" r="11"/><circle class="ghost" cx="110" cy="220" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dTrips}}')"></div>
+<div class="stop glass" style="right: 12px; top: 250px"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 1]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 1]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="right: 232px; bottom: 230px; animation-delay: 0.25s"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 2]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 2]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="right: 452px; top: 250px; animation-delay: 0.50s"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 3]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 3]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="right: 672px; bottom: 230px; animation-delay: 0.75s; background: var(--hi)"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 4]</div><p class="kick">LATEST &middot; [MONTH YEAR]</p><p class="name">[PLACE 4]</p><p class="note">[One line about the trip]</p></div>
+<p class="name" style="position: absolute; right: 895px; top: 250px; width: 190px; margin: 0"><em>Next adventure goes here</em></p>
+</div>
+</div>
+<div class="glass jm" style="border-radius: 24px; padding: 18px 14px">
+<div style="position: relative; height: 1038px">
+<svg aria-hidden="true" width="62" height="1038" viewBox="0 0 62 1038" style="position: absolute; left: 0; top: 0">
+<path class="line" d="{{dTripsM}}"/><path class="tail" d="{{tTripsM}}"/>
+<circle class="ghost" cx="44" cy="24" r="7"/><circle class="pulse now" cx="18" cy="260" r="11"/><circle class="node" cx="44" cy="496" r="7"/><circle class="node" cx="18" cy="732" r="7"/><circle class="node" cx="44" cy="968" r="7"/>
+</svg>
+<div aria-hidden="true" class="runner" style="offset-path: path('{{dTripsM}}')"></div>
+<p class="name" style="position: absolute; left: 64px; top: 8px; margin: 0"><em>Next adventure goes here</em></p>
+<div class="stop glass" style="top: 236px; animation-delay: 0.12s; background: var(--hi)"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 4]</div><p class="kick">LATEST &middot; [MONTH YEAR]</p><p class="name">[PLACE 4]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="top: 472px; animation-delay: 0.24s"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 3]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 3]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="top: 708px; animation-delay: 0.36s"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 2]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 2]</p><p class="note">[One line about the trip]</p></div>
+<div class="stop glass" style="top: 944px; animation-delay: 0.48s"><div class="ph" style="height: 100px; margin-bottom: 10px">[PHOTO FROM PLACE 1]</div><p class="kick">[MONTH YEAR]</p><p class="name">[PLACE 1]</p><p class="note">[One line about the trip]</p></div>
+</div>
+</div>
+</div>
+</sc-if>
+</section>
+
+<section class="sec" id="about" style="max-width: 1120px; margin: 0 auto; padding: 0 24px 96px">
+<div class="glass card40" style="border-radius: 32px; padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div class="ph aboutph" style="flex: 1 1 260px; height: 320px; border-radius: 24px">[PHOTO OF YOU]</div>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<p class="kick" style="font-size: 15px; margin: 0">MORE ABOUT ME</p>
+<h2 style="margin: 0; font-family: 'Caveat', cursive; font-weight: 500; font-size: clamp(38px, 4.6vw, 60px); line-height: 1">I like knowing <em>how things work</em>, not just using them.</h2>
+<p style="margin: 0; color: var(--sub)">AI Engineer and content creator. Open to AI Engineering and Software Engineering roles.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="portfolio" style="max-width: 1120px; margin: 0 auto; padding: 0 24px 96px">
+<div class="glass card40" style="background: var(--hi); border-radius: 32px; padding: 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Caveat', cursive; font-weight: 500; font-size: 60px; line-height: 1">Portfolio</h2>
+<p style="margin: 0; color: var(--sub)">My work lives on its own page.</p>
+</div>
+<a href="Portfolio.dc.html" style="display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; background: var(--btn-bg); color: var(--btn-fg); border-radius: 999px; text-decoration: none; font-weight: 600">View portfolio
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+</div>
+</section>
+</main>
+
+<footer class="sec" id="contact" style="position: relative; max-width: 1120px; margin: 0 auto; padding: 0 24px 48px">
+<div class="glass card40" style="border-radius: 32px; padding: 40px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 360px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Caveat', cursive; font-weight: 400; font-size: 44px; line-height: 1.05">Want to talk? <em>I'd like that.</em></h2>
+<a href="mailto:" style="font-size: 20px; font-weight: 600; padding: 10px 0">[YOUR EMAIL]</a>
+</div>
+<nav aria-label="Elsewhere" style="display: flex; flex-wrap: wrap; gap: 8px 28px">
+<a href="#contact" style="padding: 12px 0; font-weight: 500">[GITHUB]</a>
+<a href="#contact" style="padding: 12px 0; font-weight: 500">[LINKEDIN]</a>
+<a href="#contact" style="padding: 12px 0; font-weight: 500">[YOUTUBE]</a>
+</nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","default":"Light","options":["Light","Dark"]},"$preview":{"width":1280,"height":2760}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { clip: 0, tab: 'books', mode: null, menuOpen: false };
+}
+componentDidMount() {
+this.vids = this.vids || [];
+this.show(0);
+}
+componentWillUnmount() {
+clearTimeout(this.timer);
+}
+show(i) {
+var self = this;
+var lengths = [2.57, 4, 3.9, 3.15];
+var v = (this.vids || [])[i];
+if (v) {
+v.muted = true; v.loop = true; v.playsInline = true;
+try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+}
+this.setState({ clip: i });
+clearTimeout(this.timer);
+this.timer = setTimeout(function () { self.show((i + 1) % 4); }, lengths[i] * 1000);
+}
+keep(i) {
+var self = this;
+return function (el) { self.vids = self.vids || []; if (el) { el.muted = true; self.vids[i] = el; } };
+}
+wave(n, W) {
+var pt = function (i) { return { x: W - 110 - 220 * i, y: i % 2 ? 340 : 220 }; };
+var seg = function (a, b) {
+var mx = (a.x + b.x) / 2;
+return ' C ' + mx + ' ' + a.y + ', ' + mx + ' ' + b.y + ', ' + b.x + ' ' + b.y;
+};
+var prev = { x: W, y: 280 };
+var d = 'M ' + W + ' 280';
+for (var i = 0; i < n; i++) { d += seg(prev, pt(i)); prev = pt(i); }
+var next = pt(n);
+return { line: d, tail: 'M ' + prev.x + ' ' + prev.y + seg(prev, next) };
+}
+waveV(n, step) {
+var pt = function (j) { return { x: j % 2 ? 18 : 44, y: 24 + step * j }; };
+var seg = function (a, b) {
+var my = (a.y + b.y) / 2;
+return ' C ' + a.x + ' ' + my + ', ' + b.x + ' ' + my + ', ' + b.x + ' ' + b.y;
+};
+var prev = { x: 31, y: 24 + step * n + 70 };
+var d = 'M ' + prev.x + ' ' + prev.y;
+for (var j = n; j >= 1; j--) { d += seg(prev, pt(j)); prev = pt(j); }
+return { line: d, tail: 'M ' + prev.x + ' ' + prev.y + seg(prev, pt(0)) };
+}
+renderVals() {
+var self = this;
+var clip = this.state.clip;
+var tab = this.state.tab;
+var mode = this.state.mode || this.props.mode || 'Light';
+var defs = [
+{ id: 'books', label: 'Books' },
+{ id: 'learn', label: 'Learnings' },
+{ id: 'trips', label: 'Adventure' }
+];
+var tabs = defs.map(function (d) {
+var on = d.id === tab;
+return {
+label: d.label,
+selected: on ? 'true' : 'false',
+bg: on ? 'var(--btn-bg)' : 'transparent',
+fg: on ? 'var(--btn-fg)' : 'var(--ink)',
+pick: function () { self.setState({ tab: d.id }); }
+};
+});
+var books = this.wave(10, 2420);
+var learn = this.wave(6, 1540);
+var trips = this.wave(4, 1100);
+var booksM = this.waveV(10, 124);
+var learnM = this.waveV(6, 140);
+var tripsM = this.waveV(4, 236);
+var vals = {
+dBooksM: booksM.line, tBooksM: booksM.tail,
+dLearnM: learnM.line, tLearnM: learnM.tail,
+dTripsM: tripsM.line, tTripsM: tripsM.tail,
+c1: '#F0B45A', c2: '#C9CED6', c3: '#F6D28B',
+modeClass: mode === 'Dark' ? 'page dark' : 'page light',
+toggleMode: function () { self.setState({ mode: mode === 'Dark' ? 'Light' : 'Dark' }); },
+tabs: tabs,
+isBooks: tab === 'books',
+isLearn: tab === 'learn',
+isTrips: tab === 'trips',
+dBooks: books.line, tBooks: books.tail,
+dLearn: learn.line, tLearn: learn.tail,
+dTrips: trips.line, tTrips: trips.tail,
+yes: true,
+menuOpen: !!this.state.menuOpen,
+menuAria: this.state.menuOpen ? 'true' : 'false',
+toggleMenu: function () { self.setState({ menuOpen: !self.state.menuOpen }); },
+ref0: this.ref0 || (this.ref0 = this.keep(0)),
+ref1: this.ref1 || (this.ref1 = this.keep(1)),
+ref2: this.ref2 || (this.ref2 = this.keep(2)),
+ref3: this.ref3 || (this.ref3 = this.keep(3))
+};
+[0, 1, 2, 3].forEach(function (i) {
+vals['o' + i] = clip === i ? 1 : 0;
+vals['w' + i] = clip === i ? '56px' : '20px';
+vals['b' + i] = clip === i ? 'var(--ink)' : 'var(--ph-bd)';
+});
+return vals;
+}
+}
+</script>
+</body>
+</html>

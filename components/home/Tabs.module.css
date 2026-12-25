@@ -1,0 +1,42 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.tab {
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+@media (max-width: 640px) {
+  .list {
+    width: 100%;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 6px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,227 @@
+.scroller {
+  padding: 24px 16px;
+  border-radius: 28px;
+  overflow-x: auto;
+}
+
+/* Sizes and positions (--w, --h, --x, --y) come from journey-path.ts.
+   A short line hugs the right edge, where every journey starts. */
+.journey {
+  position: relative;
+  width: var(--w);
+  height: 540px;
+  margin-left: auto;
+}
+
+.wide,
+.tall {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tall {
+  display: none;
+}
+
+.wide svg,
+.tall svg {
+  display: block;
+}
+
+.line,
+.tail {
+  fill: none;
+  stroke: var(--neon);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The path has pathLength 1, so the drawing works at any length. */
+.line {
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 8px var(--glow));
+  animation: draw 3s ease both;
+}
+
+.tail {
+  stroke-dasharray: 4 12;
+  opacity: 0.8;
+}
+
+.node {
+  fill: var(--ink);
+}
+
+.ghost {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+}
+
+.now {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.runner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--run);
+  box-shadow: 0 0 18px 7px var(--glow);
+  offset-rotate: 0deg;
+  animation: run 10s linear infinite;
+}
+
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey .stop {
+  position: absolute;
+  left: calc(var(--x) - 98px);
+  width: 196px;
+  padding: 12px;
+  border-radius: 18px;
+  animation-delay: var(--delay);
+}
+
+.journey .newest {
+  background: var(--hi);
+}
+
+.journey .next {
+  position: absolute;
+  left: calc(var(--x) - 95px);
+  width: 190px;
+  margin: 0;
+}
+
+/* 30px clear of the dots at y 220 and 340 */
+.below {
+  top: 250px;
+}
+
+.above {
+  bottom: 230px;
+}
+
+.stop .photo {
+  position: relative;
+  height: 100px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+/* Clamped so long text can never leave the card's slot on the line. */
+.meta,
+.title,
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.meta {
+  text-transform: uppercase;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 640px) {
+  .scroller {
+    padding: 18px 14px;
+    border-radius: 24px;
+  }
+
+  .journey {
+    width: auto;
+    height: var(--h);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
+
+  .journey .stop {
+    top: calc(var(--y) - 24px);
+    right: 0;
+    bottom: auto;
+    left: 64px;
+    width: auto;
+    animation-delay: var(--delay-tall);
+  }
+
+  .journey .next {
+    top: calc(var(--y) - 16px);
+    right: 0;
+    bottom: auto;
+    left: 64px;
+    width: auto;
+  }
+
+  .title,
+  .text {
+    -webkit-line-clamp: 2;
+  }
+
+  .meta {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes run {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .now {
+    animation: none;
+  }
+
+  .runner {
+    display: none;
+  }
+}

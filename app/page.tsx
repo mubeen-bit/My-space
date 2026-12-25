@@ -1,69 +1,114 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import Hero from "@/components/home/Hero";
+import Journey from "@/components/home/Journey";
+import Tabs from "@/components/home/Tabs";
+import styles from "@/components/home/Home.module.css";
+import { getPostsByTag } from "@/lib/posts";
+import { postMeta } from "@/lib/types";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+export default async function Home() {
+  const [books, learnings, adventures] = await Promise.all([
+    getPostsByTag("book"),
+    getPostsByTag("learning"),
+    getPostsByTag("adventure"),
+  ]);
+
+  const tabs = [
+    {
+      id: "books",
+      label: "Books",
+      panel: (
+        <Journey
+          label="Books"
+          posts={books}
+          next="Next book goes here"
+          // Books lead with the year; the author moves to the note.
+          meta={(post, newest) => `${newest ? "Reading now · " : ""}${post.eventDate.slice(0, 4)}`}
+          note={({ label, summary }) => [label, summary].filter(Boolean).join(". ")}
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+      ),
+    },
+    {
+      id: "learnings",
+      label: "Learnings",
+      panel: (
+        <>
+          <p className={styles.intro}>
+            Blog posts tagged <strong>learning</strong> are added to this line.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <Journey
+            label="Learnings"
+            posts={learnings}
+            next="Your next learning post lands here"
+            meta={(post) => postMeta(post)}
+            note={(post) => post.summary}
+          />
+        </>
+      ),
+    },
+    {
+      id: "adventure",
+      label: "Adventure",
+      panel: (
+        <Journey
+          label="Adventure"
+          posts={adventures}
+          next="Next adventure goes here"
+          meta={(post, newest) => `${newest ? "Latest · " : ""}${postMeta(post, true)}`}
+          note={(post) => post.summary}
+          photos
+        />
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <Hero />
+      <main>
+        <section className={`sec ${styles.things}`} id="things">
+          <Tabs
+            title={
+              <h2>
+                Things <em>I do</em>
+              </h2>
+            }
+            label="Things I do"
+            tabs={tabs}
+          />
+        </section>
+
+        <section className="sec" id="about">
+          <div className={`glass card40 ${styles.about}`}>
+            <div className={`ph ${styles.photo}`}>[PHOTO OF YOU]</div>
+            <div className={styles.aboutText}>
+              <p className={`kick ${styles.kick}`}>MORE ABOUT ME</p>
+              <h2>
+                I like knowing <em>how things work</em>, not just using them.
+              </h2>
+              <p>
+                AI Engineer and content creator. Open to AI Engineering and Software Engineering
+                roles.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec" id="portfolio">
+          <div className={`glass card40 ${styles.cta}`}>
+            <div>
+              <h2>Portfolio</h2>
+              <p>My work lives on its own page.</p>
+            </div>
+            <Link href="/portfolio" className="btn">
+              View portfolio
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 17L17 7M8 7h9v9" />
+              </svg>
+            </Link>
+          </div>
+        </section>
       </main>
-    </div>
+    </>
   );
 }
