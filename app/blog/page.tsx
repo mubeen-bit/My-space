@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import PostList from "@/components/blog/PostList";
 import TagFilter from "@/components/blog/TagFilter";
 import { blogUrl, tagLabels } from "@/components/blog/tags";
 import Header from "@/components/Header";
+import LoadError from "@/components/LoadError";
 import { getPosts } from "@/lib/posts";
 import { isTag } from "@/lib/schema";
 import styles from "./page.module.css";
@@ -50,7 +52,21 @@ async function Results({ searchParams }: Pick<PageProps<"/blog">, "searchParams"
   const tag = isTag(query.tag) ? query.tag : undefined;
   const page = /^[1-9]\d{0,3}$/.test(String(query.page)) ? Number(query.page) : 1;
 
-  const result = await getPosts({ tag, page, withBody: true });
+  let result;
+  try {
+    result = await getPosts({ tag, page, withBody: true });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    // Answered here, not in app/error.tsx: this part streams, so without scripts an
+    // uncaught error would leave "Loading posts…" on the page forever.
+    return (
+      <>
+        <TagFilter active={tag} />
+        <LoadError />
+      </>
+    );
+  }
   // The query drops empty bodies; one with only blank lines has no page to link to either.
   const posts = result.posts.filter((post) => post.body.trim());
 

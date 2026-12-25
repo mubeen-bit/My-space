@@ -21,9 +21,15 @@
 }
 
 .photo {
+  position: relative;
   flex: 1 1 260px;
   height: 320px;
+  overflow: hidden;
   border-radius: 24px;
+}
+
+.photo img {
+  object-fit: cover;
 }
 
 .aboutText {

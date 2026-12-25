@@ -23,9 +23,11 @@ type Filter = { tag?: Tag; slug?: string; withBody?: boolean; offset?: number; l
 async function queryPublished({ tag, slug, withBody, offset = 0, limit }: Filter): Promise<Post[]> {
   "use cache";
   cacheTag(POSTS_CACHE_TAG);
-  // Edits made in the Supabase dashboard show up after about a minute. No expiry, so
-  // the last good copy stays online while Supabase is unreachable.
-  cacheLife({ revalidate: 60 });
+  // Edits made in the Supabase dashboard show up after about a minute. While Supabase is
+  // unreachable, prerendered pages keep their last copy unless a write has just expired
+  // it. Reads at request time (/blog, the API) fail once their copy is a minute old.
+  // Open tabs reuse a visited page for 30 seconds, the least that Next still prerenders.
+  cacheLife({ stale: 30, revalidate: 60 });
 
   let query = publicClient().from("posts").select(COLUMNS).eq("status", "published");
   if (tag) query = query.contains("tags", [tag]);
@@ -78,22 +80,29 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 
 // Writes take the caller's client from requireAdmin, so row level security applies too.
 
-export async function createPost(
-  db: SupabaseClient,
-  input: Partial<PostInput> & Pick<PostInput, "title">,
+/** Runs insert with a slug made from the title, again with another one when it is taken. */
+async function insertWithSlug(
+  title: string,
+  insert: (slug: string) => PromiseLike<{ data: unknown; error: { code: string } | null }>,
 ): Promise<Post> {
-  const base = slugify(input.title);
-  // ponytail: tries slug, slug-2, ... slug-20, then answers 409. Look up the highest
-  // suffix first if that many posts ever share a title.
+  const base = slugify(title);
+  // Tries title, title-2, title-3, then random endings. A title that leaves no slug, such
+  // as one in Arabic or Japanese, gets a random ending from the start.
   for (let n = 1; ; n++) {
-    const { data, error } = await db
-      .from("posts")
-      .insert({ ...toRow(input), slug: n === 1 ? base : `${base}-${n}` })
-      .select(COLUMNS)
-      .single();
+    const random = crypto.randomUUID().slice(0, 8);
+    const slug = !base ? `post-${random}` : n === 1 ? base : `${base}-${n <= 3 ? n : random}`;
+    const { data, error } = await insert(slug);
     if (!error) return toPost(data as Row);
-    if (error.code !== "23505" || n === 20) throw error;
+    if (error.code !== "23505" || n === 6) throw error;
   }
+}
+
+type NewPost = Partial<PostInput> & Pick<PostInput, "title">;
+
+export async function createPost(db: SupabaseClient, input: NewPost): Promise<Post> {
+  return insertWithSlug(input.title, (slug) =>
+    db.from("posts").insert({ ...toRow(input), slug }).select(COLUMNS).single(),
+  );
 }
 
 /** The slug never changes, so links to the post keep working. Null: no such post. */
@@ -133,4 +142,40 @@ export async function listAllPosts(db: SupabaseClient): Promise<Post[]> {
 export async function getPostById(db: SupabaseClient, id: string): Promise<Post | null> {
   const { data } = await db.from("posts").select(COLUMNS).eq("id", id).maybeSingle().throwOnError();
   return data && toPost(data as Row);
+}
+
+/**
+ * Posts for the MCP server, through the functions in supabase/agent.sql. They check the
+ * token on every call and allow no delete. Drafts are included and nothing is cached.
+ */
+export function agentPosts(token: string) {
+  const db = publicClient();
+  const one = async (name: string, args: object): Promise<Post | null> => {
+    const { data } = await db.rpc(name, { token, ...args }).select(COLUMNS).maybeSingle().throwOnError();
+    return data && toPost(data as unknown as Row);
+  };
+  return {
+    /** Throws when the token is wrong. */
+    async check(): Promise<void> {
+      await db.rpc("agent_check", { token }).throwOnError();
+    },
+    async list(): Promise<Post[]> {
+      const { data } = await db.rpc("agent_list_posts", { token }).select(COLUMNS).throwOnError();
+      return (data as unknown as Row[]).map(toPost);
+    },
+    get: (id: string) => one("agent_get_post", { post_id: id }),
+    /** Always a draft. */
+    create: (input: NewPost) =>
+      insertWithSlug(input.title, (slug) =>
+        db
+          .rpc("agent_create_post", { token, new_post: { ...toRow(input), slug } })
+          .select(COLUMNS)
+          .single(),
+      ),
+    /** Does not change the status. */
+    update: (id: string, input: Partial<PostInput>) =>
+      one("agent_update_post", { post_id: id, changes: toRow(input) }),
+    setPublished: (id: string, published: boolean) =>
+      one("agent_set_published", { post_id: id, published }),
+  };
 }

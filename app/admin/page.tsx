@@ -5,6 +5,7 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import Loading from "@/components/admin/Loading";
 import styles from "@/components/admin/admin.module.css";
 import { TAGS } from "@/components/admin/tags";
+import PostDate from "@/components/blog/PostDate";
 import { listAllPosts } from "@/lib/posts";
 import { signOut } from "./actions";
 import { adminClient } from "./session";
@@ -30,7 +31,7 @@ async function Posts() {
       </AdminHeader>
       <main className={`sec ${styles.main}`}>
         <div className={styles.bar}>
-          <h1 className={styles.title}>Posts</h1>
+          <h1 id="posts-heading" tabIndex={-1} className={styles.title}>Posts</h1>
           <Link href="/admin/new" className="btn">
             New post
           </Link>
@@ -41,10 +42,11 @@ async function Posts() {
             <li key={post.id} className={`glass ${styles.row}`}>
               <div className={styles.rowText}>
                 <h2 className={`name ${styles.rowTitle}`}>{post.title}</h2>
-                <p className="note">
-                  <strong>{post.status === "draft" ? "Draft" : "Published"}</strong>
-                  {" · "}
-                  <time dateTime={post.eventDate}>{post.eventDate}</time>
+                <p className={`note ${styles.meta}`}>
+                  <span className={`chip ${post.status === "draft" ? styles.draft : ""}`}>
+                    {post.status === "draft" ? "Draft" : "Published"}
+                  </span>{" "}
+                  <PostDate date={post.eventDate} />
                   {" · "}
                   {post.tags.map((tag) => TAGS[tag].label).join(", ") || "No tags"}
                 </p>

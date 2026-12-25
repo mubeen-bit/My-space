@@ -1,4 +1,10 @@
 /* Layout */
+.main,
+.narrow,
+.dialog {
+  --error: light-dark(#b3261e, #ffb4ab);
+}
+
 .main {
   padding-top: 56px;
   padding-bottom: 72px;
@@ -35,6 +41,11 @@
   font-size: 64px;
   font-weight: 600;
   line-height: 1;
+}
+
+/* Only scripts focus a heading, to give the keyboard a place to continue from. */
+.title:focus {
+  outline: none;
 }
 
 /* Header */
@@ -94,6 +105,22 @@
   font-weight: 400;
 }
 
+.field textarea,
+.read {
+  min-height: 50vh;
+}
+
+.modes {
+  margin-bottom: 12px;
+}
+
+.read {
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--ph-bd);
+  border-radius: 14px;
+}
+
 .field textarea {
   line-height: 1.55;
   resize: vertical;
@@ -106,11 +133,6 @@
 
 .field [aria-invalid="true"] {
   border: 2px solid var(--error);
-}
-
-.form,
-.dialog {
-  --error: light-dark(#b3261e, #ffb4ab);
 }
 
 .error {
@@ -214,8 +236,32 @@
   opacity: 0.6;
 }
 
+/* Stays in view while a long post scrolls under it. */
+.savebar {
+  position: sticky;
+  z-index: 1;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--ph-bd);
+  border-radius: 24px;
+  background: var(--bg);
+}
+
+/* Keeps a field reached with the keyboard clear of the bar. */
+.form :is(input, textarea, button) {
+  scroll-margin-bottom: 120px;
+}
+
 .notice {
+  flex: 1 1 180px;
+  padding: 0 8px;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .notice:empty {
@@ -254,6 +300,27 @@
   gap: 14px;
 }
 
+@media (min-width: 641px) {
+  .preview {
+    position: sticky;
+    top: 24px;
+    /* Many tags give more cards than fit, so they scroll here. The padding is for the shadows. */
+    max-height: calc(100vh - 24px);
+    margin: 0 -20px;
+    padding: 0 20px 24px;
+    overflow-y: auto;
+  }
+}
+
+.cards .place {
+  margin-bottom: 6px;
+}
+
+/* The width of a card on the lines of the home page. */
+.stop {
+  width: 196px;
+}
+
 /* Post list */
 .bar {
   display: flex;
@@ -289,6 +356,28 @@
   overflow-wrap: anywhere;
 }
 
+.row .meta {
+  margin-top: 6px;
+}
+
+.meta :global(.chip) {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.row .draft {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 600;
+}
+
+.delete {
+  border: 0;
+  background: none;
+  color: var(--error);
+}
+
 .row .rowTitle {
   font-size: 28px;
 }
@@ -310,8 +399,11 @@
     display: none;
   }
 
-  .editor .actions button {
+  .savebar button {
     flex: 1;
     justify-content: center;
+    padding-right: 12px;
+    padding-left: 12px;
+    font-size: 16px;
   }
 }

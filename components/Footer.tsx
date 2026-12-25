@@ -1,4 +1,21 @@
+"use client";
+
+import { useSelectedLayoutSegment } from "next/navigation";
+import { Suspense } from "react";
+import { profile } from "@/lib/profile";
+
+/** The segment is only known at request time on routes with params, hence the boundary. */
 export default function Footer() {
+  return (
+    <Suspense>
+      <VisitorFooter />
+    </Suspense>
+  );
+}
+
+function VisitorFooter() {
+  if (useSelectedLayoutSegment() === "admin") return null;
+  const { email, github, linkedin, youtube } = profile;
   return (
     <footer className="sec ft" id="contact">
       <div className="glass card40">
@@ -6,13 +23,15 @@ export default function Footer() {
           <h2>
             Want to talk? <em>I&apos;d like that.</em>
           </h2>
-          <a href="mailto:">[YOUR EMAIL]</a>
+          {email && <a href={`mailto:${email}`}>{email}</a>}
         </div>
-        <nav aria-label="Elsewhere">
-          <a href="#contact">[GITHUB]</a>
-          <a href="#contact">[LINKEDIN]</a>
-          <a href="#contact">[YOUTUBE]</a>
-        </nav>
+        {(github || linkedin || youtube) && (
+          <nav aria-label="Elsewhere">
+            {github && <a href={github}>GitHub</a>}
+            {linkedin && <a href={linkedin}>LinkedIn</a>}
+            {youtube && <a href={youtube}>YouTube</a>}
+          </nav>
+        )}
       </div>
     </footer>
   );

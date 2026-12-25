@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
+import { PlayButton, usePlayback } from "./playback";
 import styles from "./Hero.module.css";
 
 const clips = [
@@ -13,25 +14,36 @@ const clips = [
 
 export default function Hero() {
   const [clip, setClip] = useState(0);
+  const playback = usePlayback();
+  const { playing } = playback;
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
 
   // Started here rather than with autoPlay, so reduced motion keeps the first frame.
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!playing) {
+      // All of them: the previous clip may still be fading out.
+      for (const video of videos.current) video?.pause();
+      return;
+    }
     const next = (clip + 1) % clips.length;
     const video = videos.current[clip];
     if (video) {
       video.muted = true; // React leaves the attribute out of the server HTML
-      video.currentTime = 0;
       video.play().catch(() => {}); // Autoplay blocked: the still frames crossfade.
     }
     videos.current[next]?.setAttribute("preload", "auto");
-    const timer = setTimeout(() => setClip(next), clips[clip].seconds * 1000);
+    // After a pause the clip only has its remaining time left.
+    const left = clips[clip].seconds - (video?.currentTime ?? 0);
+    const timer = setTimeout(() => {
+      const following = videos.current[next];
+      if (following) following.currentTime = 0;
+      setClip(next);
+    }, left * 1000);
     return () => clearTimeout(timer);
-  }, [clip]);
+  }, [clip, playing]);
 
   return (
-    <section id="top" className={styles.hero}>
+    <section id="top" className={`video-hero ${styles.hero}`}>
       {clips.map(({ src }, i) => (
         <video
           key={src}
@@ -51,16 +63,19 @@ export default function Hero() {
       <div className={styles.body}>
         <h1>Hi, this is Mubeen&apos;s Space.</h1>
         <p>I love learning and living every moment of life.</p>
-        <a href="#things" aria-label="Scroll down" className={`glass ${styles.down}`}>
+        <a href="#things" aria-label="Scroll down" className={`glass onvideo ${styles.down}`}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v14M6 13l6 6 6-6" />
           </svg>
         </a>
       </div>
-      <div aria-hidden="true" className={styles.dots}>
-        {clips.map(({ src }, i) => (
-          <span key={src} className={i === clip ? styles.current : undefined} />
-        ))}
+      <div className={styles.controls}>
+        <div aria-hidden="true" className={styles.dots}>
+          {clips.map(({ src }, i) => (
+            <span key={src} className={i === clip ? styles.current : undefined} />
+          ))}
+        </div>
+        <PlayButton {...playback} />
       </div>
     </section>
   );

@@ -67,8 +67,13 @@ export function TileCard({
         <div className={styles.media}>
           <Image src={post.image} alt="" fill sizes="(max-width: 640px) 50vw, 270px" />
         </div>
-      ) : (
+      ) : post.title.startsWith("[") ? (
+        // Bracketed titles are sample posts.
         <div className={`ph ${styles.media}`}>{placeholder}</div>
+      ) : (
+        <div aria-hidden="true" className={`${styles.media} ${styles.letter}`}>
+          {post.title.match(/[\p{L}\p{N}]/u)?.[0]}
+        </div>
       )}
       <h3 className="name">{post.title}</h3>
       <p className="note">{postMeta(post)}</p>

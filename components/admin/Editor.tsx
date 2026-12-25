@@ -9,16 +9,19 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ChangeEvent,
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { ProjectCard, TileCard } from "@/components/portfolio/cards";
+import Markdown from "@/components/blog/Markdown";
 import type { FieldErrors } from "@/lib/schema";
 import type { Post, Tag } from "@/lib/types";
 import AdminHeader from "./AdminHeader";
 import styles from "./admin.module.css";
+import Loading from "./Loading";
 import LoginForm from "./LoginForm";
+import PreviewCards from "./PreviewCards";
 import { request } from "./request";
 import { TAGS } from "./tags";
 
@@ -41,6 +44,36 @@ const toForm = ({ title, tags, summary, label, tech, eventDate, body, image }: P
   title, tags, summary, label, tech: tech.join(", "), eventDate, body, image,
 });
 
+/** The fields that differ, so a save cannot undo what another tab changed in the others. */
+const changes = (form: Form, saved: Form) =>
+  Object.fromEntries(
+    Object.entries(form).filter(
+      ([name, value]) => JSON.stringify(value) !== JSON.stringify(saved[name as keyof Form]),
+    ),
+  ) as Partial<Form>;
+
+/** The unsaved changes of this tab. They outlive a reload, unlike React state. */
+const copy = {
+  read(key: string): Partial<Form> {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? "{}");
+    } catch {
+      return {};
+    }
+  },
+  write(key: string, unsaved: Partial<Form>) {
+    try {
+      if (Object.keys(unsaved).length > 0) sessionStorage.setItem(key, JSON.stringify(unsaved));
+      else sessionStorage.removeItem(key);
+    } catch {} // storage blocked or full: the text is still in the form
+  },
+};
+
+/** Id of the post just created: its editor takes over the focus of the one it replaces. */
+let created = "";
+
+const never = () => () => {};
+
 const splitTech = (text: string) => text.split(",").map((item) => item.trim()).filter(Boolean);
 
 /** The writer's own date, which the server cannot know. */
@@ -56,22 +89,40 @@ const today = () => {
  */
 export default function Editor({ post }: { post?: Post }) {
   const { bfcacheId } = useRouter();
+  // Only in the browser, where the unsaved copy and the writer's date are.
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+  if (!inBrowser) return <Loading />;
   return <PostForm key={bfcacheId} post={post} />;
 }
 
 function PostForm({ post }: { post?: Post }) {
   const router = useRouter();
   const uid = useId();
-  const [form, setForm] = useState(post ? toForm(post) : EMPTY);
-  const [saved, setSaved] = useState(form);
+  const copyKey = `unsaved-post-${post?.id ?? "new"}`;
+  const [saved, setSaved] = useState(post ? toForm(post) : EMPTY);
+  const [form, setForm] = useState<Form>(() => ({ ...saved, ...copy.read(copyKey) }));
   const [status, setStatus] = useState(post?.status);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<ReactNode>(() =>
+    Object.keys(changes(form, saved)).length > 0
+      ? "Your unsaved text from earlier is back. To discard it, close without saving."
+      : "",
+  );
+  const [reading, setReading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fields = useRef<HTMLFieldSetElement>(null);
   const signIn = useRef<HTMLDialogElement>(null);
-  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const dirty = Object.keys(changes(form, saved)).length > 0;
+
+  useEffect(() => copy.write(copyKey, changes(form, saved)), [copyKey, form, saved]);
+
+  useEffect(() => {
+    if (!post || created !== post.id) return;
+    created = "";
+    heading.current?.focus();
+  }, [post]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -92,57 +143,107 @@ function PostForm({ post }: { post?: Post }) {
     setNotice("");
   }
 
-  function fail(result: { status: number; error: string; fields: FieldErrors }) {
+  function leave(event: { preventDefault: () => void }) {
+    if (!dirty) return;
+    if (confirm("Leave without saving? Your changes will be lost.")) copy.write(copyKey, {});
+    else event.preventDefault();
+  }
+
+  function fail(
+    result: { status: number; error: string; fields: FieldErrors },
+    pressed: HTMLElement,
+  ) {
+    const problems = { ...result.fields };
+    if (problems.title && !form.title.trim()) problems.title = "Add a title (up to 200 characters).";
     // Rendered at once, because the first field with a problem gets the focus below.
     flushSync(() => {
       setBusy(false);
-      setErrors(result.fields);
+      setErrors(problems);
+      if (problems.body) setReading(false); // a hidden field cannot take the focus
     });
-    fields.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    const invalid = fields.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    // Before the dialog opens, because closing it returns the focus to this element.
+    (invalid ?? pressed).focus();
     if (result.status === 401) {
       setNotice("Your session has ended. Nothing you typed is lost: sign in, then save again.");
       signIn.current?.showModal();
+    } else if (!post && (result.status === 0 || result.status > 500)) {
+      setNotice(
+        <>
+          The connection broke, so the post may have been saved already. Before you try again,{" "}
+          <Link href="/admin" target="_blank">
+            check the list (opens a new tab)
+          </Link>
+          .
+        </>,
+      );
     } else {
       setNotice(`Not saved. ${result.error}`);
     }
   }
 
-  async function save(next: Post["status"]) {
+  async function save(next: Post["status"], pressed: HTMLElement) {
+    // A half-typed date reads as empty, which would count as today.
+    if (fields.current?.querySelector<HTMLInputElement>('[type="date"]')?.validity.badInput) {
+      const eventDate = "Complete the date, or clear it to use today.";
+      return fail({ status: 400, error: "Check the date.", fields: { eventDate } }, pressed);
+    }
     const sent = { ...form, eventDate: form.eventDate || today() };
+    const { tech, ...rest } = post ? changes(sent, saved) : sent;
+    const input: Partial<Omit<Post, "id" | "slug">> = rest;
+    if (tech !== undefined) input.tech = splitTech(tech);
+    // "Save changes" leaves the status alone: another tab may have unpublished the post.
+    if (!(status === "published" && next === "published")) input.status = next;
+    if (Object.keys(input).length === 0) return setNotice("Nothing has changed.");
+
     setBusy(true);
     setNotice("");
     const result = await request<{ post: Post }>(post ? `/api/posts/${post.id}` : "/api/posts", {
       method: post ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...sent, tech: splitTech(sent.tech), status: next }),
+      body: JSON.stringify(input),
     });
-    if (!result.ok) return fail(result);
-    setErrors({});
-    setForm(sent);
-    setSaved(sent);
-    setStatus(next);
+    if (!result.ok) return fail(result, pressed);
+    // The answer also holds what other tabs changed.
+    const now = result.data.post;
+    flushSync(() => {
+      setErrors({});
+      setForm(toForm(now));
+      setSaved(toForm(now));
+      setStatus(now.status);
+      setBusy(!post);
+    });
     if (post) {
-      setBusy(false);
-      setNotice(next === "published" ? "Saved. The site is up to date." : "Saved as a draft.");
+      pressed.focus();
+      setNotice(now.status === "published" ? "Saved. The site is up to date." : "Saved as a draft.");
     } else {
       // Stays busy, so nothing can be typed into the form that is about to go away.
-      router.replace(`/admin/edit/${result.data.post.id}`);
+      created = now.id;
+      router.replace(`/admin/edit/${now.id}`);
     }
     // Pages this browser already loaded would otherwise show the old posts for a while.
     router.refresh();
   }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = ""; // choosing the same file again has to count as a change
-    if (!file) return;
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = ""; // choosing the same file again has to count as a change
+    if (!file || uploading) return;
+    setUploading(true);
+    try {
+      (await createImageBitmap(file)).close(); // decodes all of it, so a cut-off file fails
+    } catch {
+      setUploading(false);
+      const image = "This picture cannot be read. Use a complete JPEG, PNG, WebP, AVIF or GIF image.";
+      return setErrors((old) => ({ ...old, image }));
+    }
     const body = new FormData();
     body.set("file", file);
-    setUploading(true);
     const result = await request<{ url: string }>("/api/uploads", { method: "POST", body });
     setUploading(false);
     if (result.ok) set("image", result.data.url);
-    else if (result.status === 401) fail(result);
+    else if (result.status === 401) fail(result, input);
     else setErrors((old) => ({ ...old, image: result.error }));
   }
 
@@ -186,27 +287,18 @@ function PostForm({ post }: { post?: Post }) {
     id: "preview",
     slug: "",
     title: form.title || "Your title",
-    summary: form.summary || "Your one-line summary",
+    // An optional field: once there is a title, an empty summary shows as empty, like on the site.
+    summary: form.summary || (form.title ? "" : "Your one-line summary"),
     tech: splitTech(form.tech),
     eventDate: form.eventDate || today(),
     status: "draft",
   };
-  const asTile = form.tags.includes("learning") || form.tags.includes("achievement");
-  const asProject = !asTile || form.tags.includes("work") || form.tags.includes("personal");
   const published = status === "published";
 
   return (
     <>
-      <AdminHeader>
-        <Link
-          href="/admin"
-          className={styles.plain}
-          onNavigate={(event) => {
-            if (dirty && !confirm("Leave without saving? Your changes will be lost.")) {
-              event.preventDefault();
-            }
-          }}
-        >
+      <AdminHeader onLeave={leave}>
+        <Link href="/admin" className={styles.plain} onNavigate={leave}>
           Close
         </Link>
       </AdminHeader>
@@ -216,7 +308,7 @@ function PostForm({ post }: { post?: Post }) {
           className={`glass card40 ${styles.editor}`}
           onSubmit={(event) => event.preventDefault()} // Enter in a field must not publish
         >
-          <h1 className={styles.title}>{post ? "Edit post" : "New post"}</h1>
+          <h1 ref={heading} tabIndex={-1} className={styles.title}>{post ? "Edit post" : "New post"}</h1>
           {post && (
             <p>
               {published ? "Published." : "Draft. Only you can see it."}{" "}
@@ -257,7 +349,23 @@ function PostForm({ post }: { post?: Post }) {
             {text("label", "Label (author, company or college)", <input type="text" {...bind("label")} />)}
             {text("tech", "Tech or keywords (comma separated)", <input type="text" placeholder="Python, LangChain, AWS" {...bind("tech")} />)}
             {text("eventDate", "Date it happened (empty means today)", <input type="date" {...bind("eventDate")} />)}
-            {text("body", "The post (Markdown)", <textarea rows={12} placeholder="Write the story: the problem, what you did, the result." {...bind("body")} />)}
+            <div>
+              <div role="group" aria-label="Post text" className={`${styles.tags} ${styles.modes}`}>
+                <button type="button" aria-pressed={!reading} onClick={() => setReading(false)} className={styles.tag}>
+                  Write
+                </button>
+                <button type="button" aria-pressed={reading} onClick={() => setReading(true)} className={styles.tag}>
+                  Preview
+                </button>
+              </div>
+              {/* Only hidden while previewing, so its undo history and size stay. */}
+              {text("body", "The post (Markdown)", <textarea hidden={reading} placeholder="Write the story: the problem, what you did, the result." {...bind("body")} />)}
+              {reading && (
+                <div role="region" aria-label="Preview of the post" className={styles.read}>
+                  {form.body.trim() ? <Markdown>{form.body}</Markdown> : <p className="note">Nothing to preview yet.</p>}
+                </div>
+              )}
+            </div>
 
             <div className={styles.field}>
               <span id={`${uid}-image-label`}>Picture (optional)</span>
@@ -279,7 +387,6 @@ function PostForm({ post }: { post?: Post }) {
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                   aria-labelledby={`${uid}-image-label`}
-                  disabled={uploading}
                   onChange={upload}
                   {...describe("image")}
                 />
@@ -292,26 +399,25 @@ function PostForm({ post }: { post?: Post }) {
               )}
             </div>
 
-            <div className={styles.actions}>
-              <button type="button" className="btn" disabled={uploading} onClick={() => save("published")}>
+            <div className={styles.savebar}>
+              <button type="button" className="btn" disabled={uploading} onClick={(event) => save("published", event.currentTarget)}>
                 {published ? "Save changes" : "Publish"}
               </button>
-              <button type="button" className={`glass ${styles.second}`} disabled={uploading} onClick={() => save("draft")}>
+              <button type="button" className={`glass ${styles.second}`} disabled={uploading} onClick={(event) => save("draft", event.currentTarget)}>
                 {published ? "Unpublish" : "Save draft"}
               </button>
+              <p role="status" className={styles.notice}>
+                {busy ? "Saving…" : notice || (dirty && "Unsaved changes")}
+              </p>
             </div>
           </fieldset>
-          <p role="status" className={styles.notice}>
-            {busy ? "Saving…" : notice}
-          </p>
         </form>
 
         <aside className={styles.preview}>
           <p className="kick">HOW THE CARD WILL LOOK</p>
           {/* The site's own cards. Inert, because their links lead nowhere yet. */}
           <div inert className={styles.cards}>
-            {asProject && <ProjectCard post={preview} index={0} />}
-            {asTile && <TileCard post={preview} index={0} placeholder="No picture yet" />}
+            <PreviewCards post={preview} />
           </div>
           <p className="note">
             The card is built from the post. Change the tags and it moves to other sections.

@@ -35,10 +35,6 @@ a.card:hover {
   font-size: 30px;
 }
 
-.project :global(.note) {
-  font-size: 15px;
-}
-
 .top {
   display: flex;
   gap: 12px;
@@ -51,10 +47,12 @@ a.card:hover {
 }
 
 .number {
+  flex-shrink: 0;
   color: var(--neon);
   font-family: var(--font-hand), cursive;
   font-size: 36px;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .chips {
@@ -84,6 +82,20 @@ a.card:hover {
 
 .media img {
   object-fit: cover;
+}
+
+.letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--glow) 45%, transparent),
+    color-mix(in srgb, var(--glow) 12%, transparent)
+  );
+  font-family: var(--font-hand), cursive;
+  font-size: 64px;
+  line-height: 1;
 }
 
 @media (max-width: 640px) {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Instrument_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import Orbs from "@/components/Orbs";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const caveat = Caveat({ variable: "--font-hand", subsets: ["latin"] });
@@ -11,8 +12,11 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: { default: "Mubeen", template: "%s | Mubeen" },
   description: "AI Engineer and content creator.",
+  // Next fills the Open Graph title and description from each page's own.
+  openGraph: { type: "website", siteName: "Mubeen", locale: "en" },
 };
 
 // Runs before first paint so a saved dark theme never flashes light.

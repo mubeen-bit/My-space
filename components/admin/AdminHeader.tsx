@@ -1,21 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, type ComponentProps, type ReactNode } from "react";
+import { toggleTheme } from "../Header";
 import styles from "./admin.module.css";
 
-// Same as in components/Header.tsx, which does not export it.
-function toggleTheme() {
-  const root = document.documentElement;
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem("theme", next);
-  } catch {}
-}
+type Props = { children: ReactNode; onLeave?: ComponentProps<typeof Link>["onNavigate"] };
 
-/** `children` is the last item in the bar: Close or Sign out. */
-export default function AdminHeader({ children }: { children: ReactNode }) {
+/** `children` is the last item in the bar: Close or Sign out. `onLeave` can stop the logo link. */
+export default function AdminHeader({ children, onLeave }: Props) {
   // React Strict Mode resets <html> attributes on its dev remount; no-op in production.
   useLayoutEffect(() => {
     try {
@@ -26,7 +19,7 @@ export default function AdminHeader({ children }: { children: ReactNode }) {
   return (
     <header className="hd">
       <div className="glass navpill">
-        <Link href="/" className="logo">
+        <Link href="/" className="logo" onNavigate={onLeave}>
           Mubeen
         </Link>
         <div className={styles.tools}>

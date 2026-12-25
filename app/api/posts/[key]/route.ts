@@ -1,6 +1,6 @@
-import { revalidateTag } from "next/cache";
 import { HttpError, readPostInput, requireAdmin, route } from "@/lib/api";
-import { deletePost, getPostBySlug, POSTS_CACHE_TAG, updatePost } from "@/lib/posts";
+import { deletePost, getPostBySlug, updatePost } from "@/lib/posts";
+import { expirePosts } from "@/lib/revalidate";
 import { isSlug, isUuid } from "@/lib/schema";
 
 // Next allows one dynamic segment name per level, so [key] is the slug for GET (public
@@ -29,13 +29,13 @@ export const PATCH = route(async (request: Request, context: Context) => {
   if (Object.keys(input).length === 0) throw new HttpError(400, "Nothing to change.");
   const post = await updatePost(db, id, input);
   if (!post) throw notFound();
-  revalidateTag(POSTS_CACHE_TAG, { expire: 0 });
+  expirePosts();
   return Response.json({ post });
 });
 
 export const DELETE = route(async (request: Request, context: Context) => {
   const db = await requireAdmin(request);
   if (!(await deletePost(db, await readId(context)))) throw notFound();
-  revalidateTag(POSTS_CACHE_TAG, { expire: 0 });
+  expirePosts();
   return new Response(null, { status: 204 });
 });

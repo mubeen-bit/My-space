@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   min-height: 780px;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .video,
@@ -38,7 +38,7 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 72px 24px 48px;
+  padding: 72px 24px 28px;
 }
 
 .body h1 {
@@ -66,14 +66,20 @@
   border-radius: 50%;
 }
 
-.dots {
+.controls {
   position: relative;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 24px 32px;
+  padding: 0 24px 12px;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
 }
 
 .dots span {
@@ -89,6 +95,16 @@
   background: var(--ink);
 }
 
+@media (max-width: 1023px) {
+  .scrim {
+    background: var(--scrim-mobile);
+  }
+
+  .body {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 640px) {
   .hero {
     min-height: 640px;
@@ -98,13 +114,12 @@
     object-position: 70% 50%;
   }
 
-  .scrim {
-    background: var(--scrim-mobile);
+  .body {
+    padding: 32px 20px 12px;
   }
 
-  .body {
-    justify-content: flex-end;
-    padding: 32px 20px 28px;
+  .controls {
+    padding: 0 20px 12px;
   }
 
   .body h1 {

@@ -7,10 +7,15 @@ type Result<T> =
 /** Calls our API and never throws, so a failed save cannot take the form down with it. */
 export async function request<T>(url: string, init: RequestInit): Promise<Result<T>> {
   let response: Response;
-  let data;
+  let data = null;
   try {
     response = await fetch(url, init);
-    data = response.status === 204 ? null : await response.json().catch(() => null);
+    // An error page of the host is not JSON, but a success that cannot be read broke off halfway.
+    if (response.status !== 204) {
+      data = await response.json().catch((error) => {
+        if (response.ok) throw error;
+      });
+    }
   } catch {
     return { ok: false, status: 0, error: "Could not reach the server. Try again.", fields: {} };
   }

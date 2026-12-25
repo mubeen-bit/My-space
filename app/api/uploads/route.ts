@@ -1,4 +1,4 @@
-import { checkSize, HttpError, requireAdmin, route } from "@/lib/api";
+import { HttpError, readBody, requireAdmin, route } from "@/lib/api";
 
 // Same limits as the images bucket in supabase/schema.sql.
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -20,8 +20,8 @@ export const POST = route(async (request: Request) => {
   if (!request.headers.get("content-type")?.startsWith("multipart/form-data")) {
     throw new HttpError(415, "Send a multipart form.");
   }
-  await checkSize(request, MAX_BYTES + 64 * 1024); // room for the form around the file
-  const form = await request.formData().catch(() => {
+  const body = await readBody(request, MAX_BYTES + 64 * 1024); // room for the form around the file
+  const form = await body.formData().catch(() => {
     throw new HttpError(400, "The form is not valid.");
   });
   const file = form.get("file");

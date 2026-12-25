@@ -1,7 +1,7 @@
-import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
 import { HttpError, readPostInput, requireAdmin, route } from "@/lib/api";
-import { createPost, getPosts, POSTS_CACHE_TAG } from "@/lib/posts";
+import { createPost, getPosts } from "@/lib/posts";
+import { expirePosts } from "@/lib/revalidate";
 import { isTag } from "@/lib/schema";
 
 /** Published posts: ?tag=book&page=2, both optional. */
@@ -19,7 +19,6 @@ export const POST = route(async (request: NextRequest) => {
   const { title, ...rest } = await readPostInput(request);
   if (!title) throw new HttpError(400, "Some fields are not valid.", { title: "Required." });
   const post = await createPost(db, { ...rest, title });
-  // expire: 0 makes the next visit wait for fresh data instead of getting the old page.
-  revalidateTag(POSTS_CACHE_TAG, { expire: 0 });
+  expirePosts();
   return Response.json({ post }, { status: 201 });
 });

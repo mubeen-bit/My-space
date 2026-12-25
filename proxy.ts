@@ -9,10 +9,23 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  * sends signed-out visitors to the login page. The admin check itself is in app/admin/session.ts.
  */
 export async function proxy(request: NextRequest) {
+  let pathname: string;
+  try {
+    pathname = decodeURIComponent(request.nextUrl.pathname);
+  } catch {
+    // A broken escape such as %ff, which Next would answer with a bare 500.
+    if (request.nextUrl.pathname.startsWith("/api/")) {
+      return Response.json({ error: "Not found." }, { status: 404 });
+    }
+    return NextResponse.rewrite(new URL("/not-found", request.url)); // no such page
+  }
+
   let response = NextResponse.next({ request });
+  if (!/^\/admin(\/|$)/.test(pathname)) return response;
   if (!url || !key || request.nextUrl.pathname === "/admin/login") return response;
 
   const db = createServerClient(url, key, {
+    cookieOptions: { httpOnly: true }, // as in lib/supabase.ts
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list) {
@@ -36,5 +49,6 @@ export async function proxy(request: NextRequest) {
   return redirect;
 }
 
-// The API refreshes its own cookies, and public pages have to stay static.
-export const config = { matcher: "/admin/:path*" };
+// The API refreshes its own cookies, and public pages do not need this. The second pattern is
+// any path with an escape in it, to catch the broken ones.
+export const config = { matcher: ["/admin/:path*", "/(.*%.*)"] };

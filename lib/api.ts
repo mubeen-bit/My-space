@@ -67,14 +67,24 @@ export async function requireAdmin(request: Request) {
   return db;
 }
 
-/** Refuses a body that says it is too large, without keeping it in memory. */
-export async function checkSize(request: Request, maxBytes: number) {
-  if (Number(request.headers.get("content-length")) > maxBytes) {
-    // Answering before the body has arrived makes clients report a broken connection
-    // instead of this error.
-    await request.body?.pipeTo(new WritableStream());
-    throw new HttpError(413, "The request is too large.");
-  }
+/** Reads the body, to parse with json() or formData(). Throws 413 above maxBytes. */
+export async function readBody(request: Request, maxBytes: number): Promise<Response> {
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  // Counts the bytes, as Content-Length can be missing. The rest of a body that is too
+  // large is read but not kept: answering before it has arrived makes clients report a
+  // broken connection instead of this error.
+  await request.body?.pipeTo(
+    new WritableStream({
+      write(chunk) {
+        size += chunk.byteLength;
+        if (size <= maxBytes) chunks.push(chunk);
+        else chunks.length = 0;
+      },
+    }),
+  );
+  if (size > maxBytes) throw new HttpError(413, "The request is too large.");
+  return new Response(new Blob(chunks), { headers: request.headers });
 }
 
 /** Reads and validates the post fields in a JSON body. */
@@ -82,8 +92,8 @@ export async function readPostInput(request: Request): Promise<Partial<PostInput
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     throw new HttpError(415, "Send JSON.");
   }
-  await checkSize(request, 1024 * 1024);
-  const body: unknown = await request.json().catch(() => {
+  const text = await readBody(request, 1024 * 1024);
+  const body: unknown = await text.json().catch(() => {
     throw new HttpError(400, "The body is not valid JSON.");
   });
   const result = validatePost(body);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const links = [
   { href: "/", label: "Home" },
@@ -9,7 +9,7 @@ const links = [
   { href: "/blog", label: "Blog" },
 ] as const;
 
-function toggleTheme() {
+export function toggleTheme() {
   const root = document.documentElement;
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = next;
@@ -27,6 +27,18 @@ export default function Header({
   active?: (typeof links)[number]["href"];
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      burger.current?.focus();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   // React Strict Mode resets <html> attributes on its dev remount; no-op in production.
   useLayoutEffect(() => {
@@ -65,6 +77,7 @@ export default function Header({
             </svg>
           </button>
           <button
+            ref={burger}
             type="button"
             aria-label="Menu"
             aria-expanded={menuOpen}
@@ -84,7 +97,11 @@ export default function Header({
         <nav
           aria-label="Menu"
           className="glass mmenu"
-          onClick={() => setMenuOpen(false)}
+          onClick={(event) => {
+            setMenuOpen(false);
+            // This page stays, so focus would be lost together with the menu.
+            if ((event.target as Element).closest("[aria-current]")) burger.current?.focus();
+          }}
         >
           {links.map(({ href, label }) => (
             <Link

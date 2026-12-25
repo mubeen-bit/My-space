@@ -25,6 +25,7 @@ export async function serverClient(token?: string) {
   }
   const store = await cookies();
   return createServerClient(url, key, {
+    cookieOptions: { httpOnly: true }, // no page script needs the session
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => list.forEach(({ name, value, options }) => store.set(name, value, options)),

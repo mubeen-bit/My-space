@@ -14,28 +14,33 @@ const TAGS = Object.keys({
 
 export const isTag = (value: unknown): value is Tag => TAGS.includes(value as string);
 
-/** Same format as the posts_slug_format check in supabase/schema.sql. */
+/**
+ * Same format as the posts_slug_format check in supabase/schema.sql. The length is only a
+ * bound for lookups (slugs made in the dashboard can be long), and a safe file name.
+ */
 export const isSlug = (value: string) =>
-  value.length <= 100 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
+  value.length <= 200 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
 
 export const isUuid = (value: string) =>
   /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
+/** Empty when the title has no Latin letters or digits. */
 export function slugify(title: string): string {
-  return (
-    title
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "") // "é" becomes "e"
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .slice(0, 80)
-      .replace(/^-|-$/g, "") || "post"
-  );
+  return title
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "") // "é" becomes "e"
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 80)
+    .replace(/^-|-$/g, "");
 }
 
-// Postgres text cannot hold NUL.
+// Postgres text cannot hold NUL or half of a surrogate pair.
 const isText = (value: unknown, max: number): value is string =>
-  typeof value === "string" && value.length <= max && !value.includes("\0");
+  typeof value === "string" &&
+  value.length <= max &&
+  !value.includes("\0") &&
+  value.isWellFormed();
 
 const text = (max: number) => (value: unknown) =>
   isText(value, max) ? null : `Must be text of at most ${max} characters.`;
@@ -84,7 +89,8 @@ export function validatePost(
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
     return { errors: { body: "Must be a JSON object." } };
   }
-  const errors: FieldErrors = {};
+  // No prototype, so a field called "__proto__" is reported like any other.
+  const errors: FieldErrors = Object.create(null);
   for (const [field, value] of Object.entries(input)) {
     const problem = Object.hasOwn(checks, field)
       ? checks[field as keyof PostInput](value)
@@ -94,5 +100,7 @@ export function validatePost(
   if (Object.keys(errors).length > 0) return { errors };
   const value = { ...input } as Partial<PostInput>;
   if (value.title) value.title = value.title.trim();
+  // Blank means no post page: the public list looks for bodies that are not empty.
+  if (value.body !== undefined && !value.body.trim()) value.body = "";
   return { value };
 }

@@ -6,6 +6,7 @@
   --sub: #3c434d;
   --kick: #4a525e;
   --g-bg: rgba(255, 255, 255, 0.5);
+  --g-video: rgba(255, 255, 255, 0.7);
   --g-bd: rgba(255, 255, 255, 0.95);
   --g-sh: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(20, 22, 26, 0.05), 0 24px 60px rgba(20, 22, 26, 0.09);
   --ph-bg: rgba(20, 22, 26, 0.04);
@@ -18,10 +19,10 @@
   --gold: #b87a12;
   --run: #b87a12;
   --orb: 0.38;
-  /* Hero scrims: desktop differs per page, mobile is shared. */
-  --scrim-home: linear-gradient(90deg, rgba(242, 244, 247, 0.9) 0%, rgba(242, 244, 247, 0.62) 38%, rgba(242, 244, 247, 0) 72%);
-  --scrim-portfolio: linear-gradient(90deg, rgba(242, 244, 247, 0.92) 0%, rgba(242, 244, 247, 0.7) 26%, rgba(242, 244, 247, 0) 46%), linear-gradient(0deg, rgba(242, 244, 247, 1) 0%, rgba(242, 244, 247, 0) 22%);
-  --scrim-mobile: linear-gradient(0deg, rgba(242, 244, 247, 0.97) 0%, rgba(242, 244, 247, 0.82) 36%, rgba(242, 244, 247, 0) 70%);
+  /* Hero scrims: desktop differs per page, below 1024px they share one. */
+  --scrim-home: linear-gradient(90deg, rgba(242, 244, 247, 0.92) 0%, rgba(242, 244, 247, 0.8) 45%, rgba(242, 244, 247, 0.55) 65%, rgba(242, 244, 247, 0) 90%);
+  --scrim-portfolio: linear-gradient(90deg, rgba(242, 244, 247, 0.92) 0%, rgba(242, 244, 247, 0.8) 34%, rgba(242, 244, 247, 0) 62%), linear-gradient(0deg, rgba(242, 244, 247, 1) 0%, rgba(242, 244, 247, 0) 22%);
+  --scrim-mobile: linear-gradient(0deg, rgba(242, 244, 247, 0.97) 0%, rgba(242, 244, 247, 0.84) 45%, rgba(242, 244, 247, 0.6) 62%, rgba(242, 244, 247, 0) 85%);
 }
 
 [data-theme="dark"] {
@@ -31,6 +32,7 @@
   --sub: #e4e8ec;
   --kick: #c5cdd8;
   --g-bg: rgba(255, 255, 255, 0.07);
+  --g-video: rgba(13, 16, 23, 0.55);
   --g-bd: rgba(255, 255, 255, 0.22);
   --g-sh: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 60px rgba(0, 0, 0, 0.28);
   --ph-bg: rgba(255, 255, 255, 0.08);
@@ -43,9 +45,9 @@
   --gold: #f0b45a;
   --run: #fff6dd;
   --orb: 0.26;
-  --scrim-home: linear-gradient(90deg, rgba(13, 16, 23, 0.9) 0%, rgba(13, 16, 23, 0.6) 38%, rgba(13, 16, 23, 0) 72%);
-  --scrim-portfolio: linear-gradient(90deg, rgba(13, 16, 23, 0.92) 0%, rgba(13, 16, 23, 0.7) 26%, rgba(13, 16, 23, 0) 46%), linear-gradient(0deg, rgba(13, 16, 23, 1) 0%, rgba(13, 16, 23, 0) 22%);
-  --scrim-mobile: linear-gradient(0deg, rgba(13, 16, 23, 0.97) 0%, rgba(13, 16, 23, 0.8) 36%, rgba(13, 16, 23, 0) 70%);
+  --scrim-home: linear-gradient(90deg, rgba(13, 16, 23, 0.92) 0%, rgba(13, 16, 23, 0.8) 45%, rgba(13, 16, 23, 0.55) 65%, rgba(13, 16, 23, 0) 90%);
+  --scrim-portfolio: linear-gradient(90deg, rgba(13, 16, 23, 0.92) 0%, rgba(13, 16, 23, 0.8) 34%, rgba(13, 16, 23, 0) 62%), linear-gradient(0deg, rgba(13, 16, 23, 1) 0%, rgba(13, 16, 23, 0) 22%);
+  --scrim-mobile: linear-gradient(0deg, rgba(13, 16, 23, 0.97) 0%, rgba(13, 16, 23, 0.84) 45%, rgba(13, 16, 23, 0.6) 62%, rgba(13, 16, 23, 0) 85%);
 }
 
 /* Base */
@@ -91,10 +93,11 @@ em {
   text-underline-offset: 6px;
 }
 
-/* Clips the orbs; <main> is positioned so it paints above them. */
+/* Clips the orbs; <main> is positioned so it paints above them.
+   Not overflow: hidden, which anchor links can still scroll. */
 .page {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .page main {
@@ -108,6 +111,12 @@ em {
   backdrop-filter: blur(30px) saturate(1.8);
   border: 1px solid var(--g-bd);
   box-shadow: var(--g-sh);
+}
+
+/* Glass on top of a hero video needs a denser fill to stay readable. */
+.onvideo,
+.video-hero :is(.navpill, .mmenu) {
+  background: var(--g-video);
 }
 
 .btn {
@@ -147,7 +156,7 @@ em {
 .kick {
   margin: 0 0 4px;
   color: var(--kick);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -163,7 +172,7 @@ em {
 .note {
   margin: 0;
   color: var(--sub);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.4;
 }
 
@@ -172,7 +181,7 @@ em {
   border: 1px solid var(--ph-bd);
   border-radius: 999px;
   color: var(--sub);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -198,6 +207,7 @@ em {
 /* Header */
 .hd {
   position: relative;
+  z-index: 2; /* the open menu covers the page */
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -258,6 +268,10 @@ em {
 }
 
 .mmenu {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  left: 12px;
   flex-direction: column;
   margin-top: 10px;
   padding: 10px 18px;
@@ -270,6 +284,11 @@ em {
   min-height: 46px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.mmenu a[aria-current="page"] {
+  text-decoration: underline wavy var(--neon) 2px;
+  text-underline-offset: 6px;
 }
 
 /* Footer */

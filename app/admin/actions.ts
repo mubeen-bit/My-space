@@ -7,6 +7,14 @@ export type SignInState = { error?: string; email?: string };
 
 const DOWN = "Could not reach the sign-in service. Try again in a moment.";
 
+/** Only our own admin pages, so a crafted link cannot send the owner to another site. */
+function safeNext(next: string) {
+  const base = "http://localhost";
+  // Checked after parsing, which resolves "..", "%2e%2e" and backslashes like a browser does.
+  const url = URL.canParse(next, base) ? new URL(next, base) : null;
+  return url?.origin === base && /^\/admin(\/[\w-]+)*$/.test(url.pathname) ? url.pathname : "/admin";
+}
+
 /** Redirects to the form's `next`; without one it answers {} so the caller can stay put. */
 export async function signIn(_previous: SignInState, form: FormData): Promise<SignInState> {
   const email = form.get("email");
@@ -39,8 +47,7 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
   }
 
   if (typeof next !== "string") return {};
-  // Only our own pages, so a crafted link cannot send the owner to another site.
-  redirect(/^\/admin(\/|$)/.test(next) ? next : "/admin");
+  redirect(safeNext(next));
 }
 
 export async function signOut() {

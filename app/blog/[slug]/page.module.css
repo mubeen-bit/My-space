@@ -30,6 +30,16 @@
   min-width: 0;
 }
 
+/* Long unbroken titles, labels and tech names wrap instead of being cut off. */
+.head {
+  overflow-wrap: anywhere;
+}
+
+.head li,
+.meta > * {
+  min-width: 0;
+}
+
 .head {
   display: flex;
   flex-direction: column;
@@ -40,7 +50,6 @@
   font-size: clamp(44px, 6vw, 72px);
   font-weight: 600;
   line-height: 1;
-  overflow-wrap: anywhere;
 }
 
 .meta {

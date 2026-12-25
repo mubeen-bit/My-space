@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import { ProjectCard, TileCard } from "@/components/portfolio/cards";
 import HeroVideo from "@/components/portfolio/HeroVideo";
 import { getPostsByTag } from "@/lib/posts";
+import { profile } from "@/lib/profile";
 import type { Tag } from "@/lib/types";
 import styles from "./page.module.css";
 
@@ -34,6 +35,10 @@ const sections: {
 
 export const metadata: Metadata = { title: "Portfolio" };
 
+// Cached posts stay fresh in the browser for 30 seconds only (lib/posts.ts), too short for Next
+// to prefetch them, so a click on a link to this page may wait for the server.
+export const instant = false;
+
 export default async function PortfolioPage() {
   const loaded = await Promise.all(
     sections.map(async (s) => ({ ...s, posts: await getPostsByTag(s.tag) })),
@@ -43,32 +48,34 @@ export default async function PortfolioPage() {
 
   return (
     <>
-      <section className={styles.hero}>
-        <HeroVideo src="/videos/portfolio.mp4" className={styles.video} />
-        <div aria-hidden="true" className={styles.scrim} />
-        <Header active="/portfolio" />
-        <div className={styles.body}>
-          <h1>My work.</h1>
-          <p>
-            AI Engineer. Open to AI Engineering and Software Engineering roles.
-          </p>
-          {filled.length > 0 && (
-            <nav aria-label="Sections" className={styles.pills}>
-              {filled.map(({ id, pill }) => (
-                <a key={id} href={`#${id}`} className={`glass ${styles.pill}`}>
-                  {pill}
-                </a>
-              ))}
-            </nav>
-          )}
-          {/* Placeholder target until the CV file exists. */}
-          <a href="#cv" className={`btn ${styles.cv}`}>
-            Download CV
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 4v12M6 11l6 6 6-6M5 20h14" />
-            </svg>
-          </a>
-        </div>
+      <section className={`video-hero ${styles.hero}`}>
+        <HeroVideo src="/videos/portfolio.mp4" className={styles.video} buttonClassName={styles.play}>
+          <div aria-hidden="true" className={styles.scrim} />
+          <Header active="/portfolio" />
+          <div className={styles.body}>
+            <h1>My work.</h1>
+            <p>
+              AI Engineer. Open to AI Engineering and Software Engineering roles.
+            </p>
+            {filled.length > 0 && (
+              <nav aria-label="Sections" className={styles.pills}>
+                {filled.map(({ id, pill }) => (
+                  <a key={id} href={`#${id}`} className={`glass onvideo ${styles.pill}`}>
+                    {pill}
+                  </a>
+                ))}
+              </nav>
+            )}
+            {profile.cv && (
+              <a href={profile.cv} download className={`btn ${styles.cv}`}>
+                Download CV
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 4v12M6 11l6 6 6-6M5 20h14" />
+                </svg>
+              </a>
+            )}
+          </div>
+        </HeroVideo>
       </section>
 
       <main className={styles.main}>

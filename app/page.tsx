@@ -1,10 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import Hero from "@/components/home/Hero";
 import Journey from "@/components/home/Journey";
 import Tabs from "@/components/home/Tabs";
 import styles from "@/components/home/Home.module.css";
 import { getPostsByTag } from "@/lib/posts";
+import { profile } from "@/lib/profile";
 import { postMeta } from "@/lib/types";
+
+// Cached posts stay fresh in the browser for 30 seconds only (lib/posts.ts), too short for Next
+// to prefetch them, so a click on a link to this page may wait for the server.
+export const instant = false;
 
 export default async function Home() {
   const [books, learnings, adventures] = await Promise.all([
@@ -80,7 +86,11 @@ export default async function Home() {
 
         <section className="sec" id="about">
           <div className={`glass card40 ${styles.about}`}>
-            <div className={`ph ${styles.photo}`}>[PHOTO OF YOU]</div>
+            {profile.photo && (
+              <div className={styles.photo}>
+                <Image src={profile.photo} alt="Mubeen" fill sizes="(max-width: 640px) 100vw, 320px" />
+              </div>
+            )}
             <div className={styles.aboutText}>
               <p className={`kick ${styles.kick}`}>MORE ABOUT ME</p>
               <h2>
