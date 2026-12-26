@@ -17,7 +17,7 @@ const description = "Notes on work, learning, books and travel.";
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: "website" },
+  openGraph: { title, description, type: "website", images: "/opengraph-image.jpg" },
 };
 
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {

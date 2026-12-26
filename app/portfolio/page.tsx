@@ -54,13 +54,11 @@ export default async function PortfolioPage() {
           <Header active="/portfolio" />
           <div className={styles.body}>
             <h1>My work.</h1>
-            <p>
-              AI Engineer. Open to AI Engineering and Software Engineering roles.
-            </p>
+            <p>AI Engineer and content creator.</p>
             {filled.length > 0 && (
               <nav aria-label="Sections" className={styles.pills}>
                 {filled.map(({ id, pill }) => (
-                  <a key={id} href={`#${id}`} className={`glass onvideo ${styles.pill}`}>
+                  <a key={id} href={`#${id}`} className={`glass onvideo shine ${styles.pill}`}>
                     {pill}
                   </a>
                 ))}

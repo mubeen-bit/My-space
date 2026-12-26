@@ -130,3 +130,41 @@
     font-size: 30px;
   }
 }
+
+/* Full screen video with small text in the bottom corner, so it never sits on a face. */
+.hero {
+  min-height: max(640px, 100svh);
+}
+
+.hero .video {
+  top: 88px;
+  height: calc(100% - 88px);
+  -webkit-mask-image: linear-gradient(transparent, #000 40px);
+  mask-image: linear-gradient(transparent, #000 40px);
+}
+
+/* Only a soft fade behind the text; the rest of the video is untouched. */
+.hero .scrim {
+  top: auto;
+  height: 38%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 62%, transparent) 70%, var(--bg));
+}
+
+.hero .body {
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 18px;
+}
+
+.hero .body h1 {
+  font-size: clamp(34px, 4.2vw, 58px);
+  line-height: 1.05;
+}
+
+.hero .body p {
+  font-size: clamp(20px, 2vw, 27px);
+}
+
+.hero .down {
+  display: none;
+}

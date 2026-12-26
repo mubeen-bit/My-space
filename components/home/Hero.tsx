@@ -27,19 +27,41 @@ export default function Hero() {
     }
     const next = (clip + 1) % clips.length;
     const video = videos.current[clip];
-    if (video) {
-      video.muted = true; // React leaves the attribute out of the server HTML
-      video.play().catch(() => {}); // Autoplay blocked: the still frames crossfade.
-    }
-    videos.current[next]?.setAttribute("preload", "auto");
+    const following = videos.current[next];
+    if (!video || !following) return;
+    video.muted = true; // React leaves the attribute out of the server HTML
+    video.play().catch(() => {}); // Autoplay blocked: the still frames crossfade.
+
+    // The next clip waits until this one has downloaded, so they never compete for bandwidth.
+    const preloadNext = () => following.setAttribute("preload", "auto");
+    if (video.networkState === HTMLMediaElement.NETWORK_IDLE) preloadNext();
+    else video.addEventListener("suspend", preloadNext, { once: true });
+
     // After a pause the clip only has its remaining time left.
-    const left = clips[clip].seconds - (video?.currentTime ?? 0);
-    const timer = setTimeout(() => {
-      const following = videos.current[next];
-      if (following) following.currentTime = 0;
-      setClip(next);
-    }, left * 1000);
-    return () => clearTimeout(timer);
+    const left = () => (clips[clip].seconds - video.currentTime) * 1000;
+    let cancelled = false;
+    let timer = setTimeout(advance, left());
+    function advance() {
+      // Loading held the clip up: let it finish.
+      if (!video!.paused && !video!.ended && left() > 50) {
+        timer = setTimeout(advance, left());
+        return;
+      }
+      following!.muted = true;
+      following!.currentTime = 0;
+      // Fade only once the next clip is moving, never to an empty frame.
+      following!
+        .play()
+        .catch(() => {})
+        .then(() => {
+          if (!cancelled) setClip(next);
+        });
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      video.removeEventListener("suspend", preloadNext);
+    };
   }, [clip, playing]);
 
   return (

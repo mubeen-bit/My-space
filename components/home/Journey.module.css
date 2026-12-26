@@ -197,8 +197,14 @@
     border-radius: 24px;
   }
 
+  /* A fixed box: more posts scroll inside it instead of making the page longer. */
   .scroller {
+    height: min(440px, 60svh);
     padding: 18px 14px;
+    overflow: hidden auto;
+    scroll-padding: 48px 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
   }
 
   .buttons {

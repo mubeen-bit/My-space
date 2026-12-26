@@ -14,7 +14,7 @@ function PostCard({
   children,
 }: CardProps & { className: string; children: ReactNode }) {
   const props = {
-    className: `glass rise ${styles.card} ${className}`,
+    className: `glass gcard rise ${styles.card} ${className}`,
     // Capped at 1s so a long section does not stay blank.
     style: { animationDelay: `${Math.min(index + 1, 10) / 10}s` },
   };

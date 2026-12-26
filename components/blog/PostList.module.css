@@ -16,11 +16,6 @@
   padding: 26px;
   border-radius: 24px;
   overflow-wrap: anywhere;
-  transition: transform 0.25s ease;
-}
-
-.card:hover {
-  transform: translateY(-4px);
 }
 
 .card :global(.kick) {

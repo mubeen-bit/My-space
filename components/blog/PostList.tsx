@@ -11,7 +11,7 @@ export default function PostList({ posts }: { posts: Post[] }) {
       {posts.map((post, i) => (
         <li
           key={post.id}
-          className={`glass rise ${styles.card}`}
+          className={`glass gcard rise ${styles.card}`}
           style={{ animationDelay: `${Math.min(i + 1, 10) / 10}s` }}
         >
           {post.image && (

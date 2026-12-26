@@ -3,15 +3,19 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./Journey.module.css";
 
-/** Glass panel that scrolls sideways, with buttons and faded edges while there is more to see. */
+/** Glass panel that scrolls (sideways, or down on phones), with buttons and faded edges while there is more to see. */
 export default function JourneyScroller({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ newer: false, older: false });
 
   // Takes the element: React clears the ref on navigation before the last events arrive.
-  function update({ scrollLeft, scrollWidth, clientWidth }: HTMLElement) {
-    const newer = scrollLeft > 1;
-    const older = scrollLeft + clientWidth < scrollWidth - 1;
+  function update(el: HTMLElement) {
+    // Sideways on wide screens, top to bottom on phones.
+    const across = el.scrollWidth > el.clientWidth + 1;
+    const at = across ? el.scrollLeft : el.scrollTop;
+    const size = across ? el.clientWidth : el.clientHeight;
+    const newer = at > 1;
+    const older = at + size < (across ? el.scrollWidth : el.scrollHeight) - 1;
     setMore((prev) => (prev.newer === newer && prev.older === older ? prev : { newer, older }));
   }
 

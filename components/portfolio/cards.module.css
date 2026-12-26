@@ -6,14 +6,6 @@
   text-decoration: none;
 }
 
-a.card {
-  transition: transform 0.25s ease;
-}
-
-a.card:hover {
-  transform: translateY(-4px);
-}
-
 .read {
   display: inline-flex;
   gap: 8px;
@@ -106,11 +98,5 @@ a.card:hover {
   /* Follows the two-column tile width so a 12-letter word fits on one line. */
   .tile :global(.name) {
     font-size: clamp(17px, 5.3vw, 25px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  a.card {
-    transition: none;
   }
 }

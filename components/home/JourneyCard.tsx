@@ -24,7 +24,7 @@ export default function JourneyCard({
   newest?: boolean;
 }) {
   return (
-    <div className={`glass ${styles.card} ${newest ? styles.newest : ""}`}>
+    <div className={`glass gcard ${styles.card} ${newest ? styles.newest : ""}`}>
       {photos && image && (
         <div className={styles.photo}>
           <Image src={image} alt="" fill sizes="(max-width: 640px) 100vw, 196px" />

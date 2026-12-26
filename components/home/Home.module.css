@@ -101,4 +101,11 @@
   .cta {
     gap: 20px;
   }
+
+  .cta a {
+    gap: 8px;
+    min-height: 0;
+    padding: 9px 16px;
+    font-size: 14px;
+  }
 }

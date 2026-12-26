@@ -42,9 +42,9 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       description,
       publishedTime: eventDate,
       tags: tags.map((tag) => tagLabels[tag]),
-      images: image ?? undefined,
+      images: image ?? "/opengraph-image.jpg",
     },
-    twitter: { card: image ? "summary_large_image" : "summary" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

@@ -20,9 +20,9 @@
   --run: #b87a12;
   --orb: 0.38;
   /* Hero scrims: desktop differs per page, below 1024px they share one. */
-  --scrim-home: linear-gradient(90deg, rgba(242, 244, 247, 0.92) 0%, rgba(242, 244, 247, 0.8) 45%, rgba(242, 244, 247, 0.55) 65%, rgba(242, 244, 247, 0) 90%);
-  --scrim-portfolio: linear-gradient(90deg, rgba(242, 244, 247, 0.92) 0%, rgba(242, 244, 247, 0.8) 34%, rgba(242, 244, 247, 0) 62%), linear-gradient(0deg, rgba(242, 244, 247, 1) 0%, rgba(242, 244, 247, 0) 22%);
-  --scrim-mobile: linear-gradient(0deg, rgba(242, 244, 247, 0.97) 0%, rgba(242, 244, 247, 0.84) 45%, rgba(242, 244, 247, 0.6) 62%, rgba(242, 244, 247, 0) 85%);
+  --scrim-home: linear-gradient(90deg, rgba(242, 244, 247, 0.28) 0%, rgba(242, 244, 247, 0.2) 35%, rgba(242, 244, 247, 0.07) 55%, rgba(242, 244, 247, 0) 70%);
+  --scrim-portfolio: linear-gradient(90deg, rgba(242, 244, 247, 0.28) 0%, rgba(242, 244, 247, 0.17) 30%, rgba(242, 244, 247, 0) 55%), linear-gradient(0deg, rgba(242, 244, 247, 1) 0%, rgba(242, 244, 247, 0) 14%);
+  --scrim-mobile: linear-gradient(0deg, rgba(242, 244, 247, 0.35) 0%, rgba(242, 244, 247, 0.27) 26%, rgba(242, 244, 247, 0.11) 46%, rgba(242, 244, 247, 0) 64%);
 }
 
 [data-theme="dark"] {
@@ -45,9 +45,9 @@
   --gold: #f0b45a;
   --run: #fff6dd;
   --orb: 0.26;
-  --scrim-home: linear-gradient(90deg, rgba(13, 16, 23, 0.92) 0%, rgba(13, 16, 23, 0.8) 45%, rgba(13, 16, 23, 0.55) 65%, rgba(13, 16, 23, 0) 90%);
-  --scrim-portfolio: linear-gradient(90deg, rgba(13, 16, 23, 0.92) 0%, rgba(13, 16, 23, 0.8) 34%, rgba(13, 16, 23, 0) 62%), linear-gradient(0deg, rgba(13, 16, 23, 1) 0%, rgba(13, 16, 23, 0) 22%);
-  --scrim-mobile: linear-gradient(0deg, rgba(13, 16, 23, 0.97) 0%, rgba(13, 16, 23, 0.84) 45%, rgba(13, 16, 23, 0.6) 62%, rgba(13, 16, 23, 0) 85%);
+  --scrim-home: linear-gradient(90deg, rgba(13, 16, 23, 0.28) 0%, rgba(13, 16, 23, 0.2) 35%, rgba(13, 16, 23, 0.07) 55%, rgba(13, 16, 23, 0) 70%);
+  --scrim-portfolio: linear-gradient(90deg, rgba(13, 16, 23, 0.28) 0%, rgba(13, 16, 23, 0.17) 30%, rgba(13, 16, 23, 0) 55%), linear-gradient(0deg, rgba(13, 16, 23, 1) 0%, rgba(13, 16, 23, 0) 14%);
+  --scrim-mobile: linear-gradient(0deg, rgba(13, 16, 23, 0.35) 0%, rgba(13, 16, 23, 0.27) 26%, rgba(13, 16, 23, 0.11) 46%, rgba(13, 16, 23, 0) 64%);
 }
 
 /* Base */
@@ -385,5 +385,116 @@ em {
   .orb,
   .rise {
     animation: none;
+  }
+}
+
+/* Top bar in the same clear glass as the Portfolio buttons. The mobile menu stays denser to be readable. */
+.navpill.navpill {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0) 65%, rgba(255, 255, 255, 0.24)),
+    color-mix(in srgb, var(--bg) 8%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(2.2) brightness(1.08);
+  backdrop-filter: blur(7px) saturate(2.2) brightness(1.08);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(255, 255, 255, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.22), 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+/* White links need a darker glass to stay readable over bright video. */
+:root[data-theme="dark"] .navpill.navpill {
+  border-color: rgba(255, 255, 255, 0.45);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.08)),
+    color-mix(in srgb, var(--bg) 52%, transparent);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(255, 255, 255, 0.18), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass cards: a diagonal sheen and bright edges. background-image only, so a card's own colour stays. */
+.gcard {
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.28));
+  -webkit-backdrop-filter: blur(16px) saturate(2);
+  backdrop-filter: blur(16px) saturate(2);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 4px rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(20, 22, 26, 0.07), 0 18px 44px rgba(20, 30, 60, 0.13);
+}
+
+[data-theme="dark"] .gcard {
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+
+/* Hover, focus and press on buttons and cards: a small lift and a streak of light across the glass. */
+:is(.gcard, .shine, .btn) {
+  position: relative;
+  overflow: hidden;
+  transition: translate 0.3s ease, scale 0.2s ease, box-shadow 0.3s ease;
+}
+
+:is(.gcard, .shine, .btn)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+  translate: -110% 0;
+  pointer-events: none;
+}
+
+:is(.gcard, .shine, .btn):is(:hover, :focus-visible, :focus-within) {
+  translate: 0 -4px;
+}
+
+:is(.gcard, .shine, .btn):is(:hover, :focus-visible, :focus-within)::after {
+  translate: 110% 0;
+  transition: translate 0.8s ease;
+}
+
+:is(.gcard, .shine, .btn):active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.gcard, .shine, .btn) {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+
+  :is(.gcard, .shine, .btn)::after {
+    display: none;
+  }
+}
+
+/* Header after scrolling: pinned to the screen, hidden going down, back going up. */
+.hd[data-pinned] {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  padding-top: 12px;
+}
+
+.hd[data-pinned="off"],
+.hd[data-pinned="hide"] {
+  translate: 0 -130%;
+}
+
+.hd[data-pinned="show"],
+.hd[data-pinned="hide"] {
+  transition: translate 0.3s ease;
+}
+
+.hd[data-pinned]:focus-within {
+  translate: none;
+}
+
+/* Over page text the bar needs a fuller tint than over a video. */
+.hd[data-pinned] .navpill.navpill {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd[data-pinned] {
+    transition: none;
   }
 }
