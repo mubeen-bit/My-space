@@ -51,6 +51,7 @@ Without `NEXT_PUBLIC_SITE_URL`, the site uses the production domain Vercel provi
 | `PATCH /api/posts/<id>` | Admin | Changes the fields sent |
 | `DELETE /api/posts/<id>` | Admin | Deletes the post |
 | `POST /api/uploads` | Admin | Stores the image in the form field `file` (at most 5 MB) and returns its `url` |
+| `POST /api/uploads/ticket` | Upload ticket | Stores the image sent as the raw body; the MCP server makes the tickets |
 | `POST /api/mcp` | Agent token | MCP server, for adding posts from Claude Code, Claude or ChatGPT: see [docs/agent.md](docs/agent.md) |
 
 Admin routes accept the session cookie from the site itself, or a Supabase access token as `Authorization: Bearer <token>`. Changes made through the API show on the next visit; edits made in the Supabase dashboard take about a minute.

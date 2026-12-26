@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    qualities: [75, 90],
     remotePatterns: supabaseUrl
       ? [new URL("/storage/v1/object/public/images/**", supabaseUrl)]
       : [],

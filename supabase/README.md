@@ -25,6 +25,6 @@
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
    ```
 
-7. Optional: to post by chatting with Claude Code, Claude or ChatGPT, run `agent.sql` too, with your project URL filled in, and follow [docs/agent.md](../docs/agent.md).
+7. Optional: to post by chatting with Claude Code, Claude or ChatGPT, run `agent.sql` too, with your project URL in the line marked `EDIT THIS`, and follow [docs/agent.md](../docs/agent.md).
 
 All these SQL files are safe to run again. The seeds skip slugs that already exist, so your edits are kept, but entries you deleted come back.

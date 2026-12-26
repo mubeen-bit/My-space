@@ -1,6 +1,7 @@
 -- Lets an AI assistant manage posts through /api/mcp (see docs/agent.md).
--- Run after schema.sql: put your project URL in private.project_url() below, paste everything
--- into the Supabase SQL editor and run. Safe to run again.
+-- Run after schema.sql: paste everything into the Supabase SQL editor, put your project URL in
+-- the line marked EDIT THIS and run. Safe to run again: tokens stay, and so does a project URL
+-- set earlier when the line is not edited.
 begin;
 
 -- Not one of the schemas the API serves, and nobody but the owner gets access.
@@ -32,16 +33,17 @@ end;
 $$;
 revoke all on function private.require_agent(text) from public, anon, authenticated;
 
--- EDIT THIS: the value of NEXT_PUBLIC_SUPABASE_URL. Until then, posts sent with an image are
--- refused; everything else works.
-create or replace function private.project_url()
-returns text
-language sql
-immutable
-set search_path = ''
-as $$
-  select 'https://YOUR-PROJECT.supabase.co';
-$$;
+do $do$
+declare
+  url text := 'https://YOUR-PROJECT.supabase.co'; -- EDIT THIS: your NEXT_PUBLIC_SUPABASE_URL
+begin
+  if url not like '%YOUR-PROJECT%' or to_regprocedure('private.project_url()') is null then
+    execute format(
+      'create or replace function private.project_url() returns text
+       language sql immutable set search_path = '''' as $$ select %L::text $$', url);
+  end if;
+end;
+$do$;
 revoke all on function private.project_url() from public, anon, authenticated;
 
 -- The rules of lib/schema.ts, for calls that do not come through the site: keep both the
@@ -196,6 +198,115 @@ begin
 end;
 $$;
 
+-- Images. A ticket is a secret for storing a few images within half an hour, so an upload never
+-- needs the agent token. Revoking the token also ends its tickets.
+create table if not exists private.agent_uploads (
+  id uuid primary key default gen_random_uuid(),
+  ticket_hash bytea not null unique, -- SHA-256, as for tokens
+  agent_hash bytea not null references private.agent_tokens (hash) on delete cascade,
+  images int not null check (images between 1 and 10),
+  names text[] not null default '{}', -- file names given out so far, at most one per image
+  expires_at timestamptz not null default now() + interval '30 minutes'
+);
+alter table private.agent_uploads enable row level security;
+revoke all on private.agent_uploads from public, anon, authenticated;
+
+create or replace function public.agent_create_upload(token text, images int)
+returns table (upload_id uuid, ticket text, expires_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  secret text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  perform private.require_agent(token);
+  if images is null or images not between 1 and 10 then
+    raise exception 'images must be from 1 to 10.' using errcode = '22023';
+  end if;
+  delete from private.agent_uploads u where u.expires_at < now() - interval '1 day';
+  return query
+    insert into private.agent_uploads as u (ticket_hash, agent_hash, images)
+    values (sha256(convert_to(secret, 'UTF8')), sha256(convert_to(token, 'UTF8')), images)
+    returning u.id, secret, u.expires_at;
+end;
+$$;
+
+-- Gives out one file name. The ticket is the permission. A file is never replaced, but if an
+-- admin deletes it, its name can be used again until the ticket expires.
+create or replace function public.agent_claim_upload(ticket text, type text)
+returns table (name text, images_left int)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  file text := gen_random_uuid() || '.' || type;
+begin
+  if type is null or type not in ('jpeg', 'png', 'webp', 'avif', 'gif') then
+    raise exception 'type must be jpeg, png, webp, avif or gif.' using errcode = '22023';
+  end if;
+  -- One statement, so two uploads at once cannot both take the last image.
+  return query
+    update private.agent_uploads u
+    set names = u.names || file
+    where u.ticket_hash = sha256(convert_to(ticket, 'UTF8'))
+      and u.expires_at > now()
+      and cardinality(u.names) < u.images
+    returning file, u.images - cardinality(u.names);
+  if not found then
+    raise exception 'Invalid upload ticket.' using errcode = '28000';
+  end if;
+end;
+$$;
+
+-- The names that were really uploaded, in order.
+create or replace function public.agent_get_uploads(token text, upload_id uuid)
+returns setof text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_agent(token);
+  return query
+    select n.name
+    from private.agent_uploads u, unnest(u.names) with ordinality as n (name, position)
+    where u.id = upload_id
+      and exists (
+        select 1 from storage.objects o where o.bucket_id = 'images' and o.name = n.name
+      )
+    order by n.position;
+end;
+$$;
+
+create or replace function private.can_upload(file text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from private.agent_uploads u
+    where file = any (u.names) and u.expires_at > now()
+  );
+$$;
+revoke all on function private.can_upload(text) from public, anon, authenticated;
+grant execute on function private.can_upload(text) to anon; -- for the policy below only
+
+-- Only adds files under names given out above: no replacing, deleting or listing. The operation
+-- keeps out signed upload URLs, which would outlive the ticket.
+drop policy if exists "Agent tickets add images" on storage.objects;
+create policy "Agent tickets add images" on storage.objects
+  for insert to anon
+  with check (
+    bucket_id = 'images'
+    and storage.operation() = 'storage.object.upload'
+    and private.can_upload(name)
+  );
+
 -- The site calls these with the publishable key, which is the anon role.
 revoke all on function
   public.agent_check(text),
@@ -203,7 +314,10 @@ revoke all on function
   public.agent_get_post(text, uuid),
   public.agent_create_post(text, jsonb),
   public.agent_update_post(text, uuid, jsonb),
-  public.agent_set_published(text, uuid, boolean)
+  public.agent_set_published(text, uuid, boolean),
+  public.agent_create_upload(text, int),
+  public.agent_claim_upload(text, text),
+  public.agent_get_uploads(text, uuid)
 from public, anon, authenticated;
 grant execute on function
   public.agent_check(text),
@@ -211,10 +325,19 @@ grant execute on function
   public.agent_get_post(text, uuid),
   public.agent_create_post(text, jsonb),
   public.agent_update_post(text, uuid, jsonb),
-  public.agent_set_published(text, uuid, boolean)
+  public.agent_set_published(text, uuid, boolean),
+  public.agent_create_upload(text, int),
+  public.agent_claim_upload(text, text),
+  public.agent_get_uploads(text, uuid)
 to anon;
 
 commit;
+
+select case
+  when private.project_url() like '%YOUR-PROJECT%'
+    then 'Images will be refused: edit the line marked EDIT THIS and run everything again.'
+  else 'Ready, for ' || private.project_url()
+end as result;
 
 -- Run the statements below one at a time, without the comment marks.
 --
